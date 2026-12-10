@@ -2,7 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ApAjtTFthVAddI29CmQ+dlu8MvoIFHxqBxbw4lOAfYg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://gmail.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://challenges.cloudflare.com https://cloudflareinsights.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aMmCJpp/IyIObtjdXLOzOARuCeEf+JMopJisCvCTHtY=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://gmail.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://challenges.cloudflare.com https://cloudflareinsights.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#090B0A" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -27,7 +27,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <title>CNG Vinted Bêta</title>
-    <script type="module" crossorigin src="/beta/assets/index-Dgejx3C9.js"></script>
+    <script type="module" crossorigin src="/beta/assets/index-Bw5pVnjR.js"></script>
     <link rel="stylesheet" crossorigin href="/beta/assets/index-DTTEBx9K.css">
   </head>
   <body>
@@ -49,6 +49,15 @@
       // dans le navigateur, l'écran de chargement ne dure que 2,5 s : version courte de l'animation, logo complet
       // (l'appli installée garde la version longue)
       if (!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && navigator.standalone !== true) document.getElementById('splash').classList.add('sp-fast');
+      // écran de chargement dans la langue choisie (même règle que src/lib/i18n.ts, avant le chargement de l'appli)
+      (function () {
+        var c = null; try { c = localStorage.getItem('cng-pays'); } catch (e) {}
+        var n = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+        var l = { GB: 'en', ES: 'es', IT: 'it', DE: 'de', FR: 'fr' }[c] || (['en', 'es', 'it', 'de'].indexOf(n) >= 0 ? n : 'fr');
+        var t = { en: ['CNG Vinted · free Vinted bookkeeping', 'Tap the screen to skip'], es: ['CNG Vinted · contabilidad Vinted gratis', 'Toca la pantalla para saltar'],
+          it: ['CNG Vinted · contabilità Vinted gratuita', 'Tocca lo schermo per saltare'], de: ['CNG Vinted · kostenlose Vinted-Buchhaltung', 'Tippe auf den Bildschirm zum Überspringen'] }[l];
+        if (t) { document.documentElement.lang = l; document.querySelector('#splash .sp-name').textContent = t[0]; document.querySelector('#splash .sp-skip').textContent = t[1]; }
+      })();
       // toucher l'écran de chargement le fait disparaître tout de suite
       document.getElementById('splash').addEventListener('click', function () {
         window.__splashSkipped = true;

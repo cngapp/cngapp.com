@@ -71,7 +71,9 @@ async function underLimit(db, key, max, now = Date.now()) {
 // Annonce IA gratuite
 // ---------------------------------------------------------------------------
 
-export function freeListingPrompt(categories, notes) {
+const LANGS = { fr: 'français', en: 'anglais (britannique)', es: 'espagnol', it: 'italien', de: 'allemand' };
+
+export function freeListingPrompt(categories, notes, lang = 'fr') {
   return `Tu rédiges une annonce Vinted en français pour un vendeur de vêtements de seconde main, à partir des photos.
 Règles :
 - N'invente rien : marque, taille, matière ou défaut seulement s'ils sont lisibles sur les photos ou donnés par le vendeur, sinon null / liste vide.
@@ -81,7 +83,7 @@ Règles :
 - 5 à 8 hashtags pertinents sans espaces.
 - Catégorie parmi : ${categories.join(', ')}.
 - État parmi : ${CONDITIONS.join(', ')}.
-${notes ? `Infos du vendeur (fiables) : ${notes}\n` : ''}Réponds UNIQUEMENT avec un objet JSON : {"title":"","description":"","brand":null,"size":null,"condition":null,"category":"","color":null,"hashtags":[],"defects":[]}`;
+${lang !== 'fr' ? `IMPORTANT : écris le titre, la description, la couleur et les hashtags en ${LANGS[lang]} (pas en français). Garde la catégorie et l'état exactement tels que dans les listes ci-dessus.\n` : ''}${notes ? `Infos du vendeur (fiables) : ${notes}\n` : ''}Réponds UNIQUEMENT avec un objet JSON : {"title":"","description":"","brand":null,"size":null,"condition":null,"category":"","color":null,"hashtags":[],"defects":[]}`;
 }
 
 /** Vérifie et nettoie la demande (rien d'autre que des photos JPEG, quelques mots et la liste de catégories). */
@@ -91,7 +93,8 @@ export function cleanListingRequest(d) {
   if (!images.length) return null;
   const notes = typeof d.notes === 'string' ? d.notes.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300) : '';
   const cats = Array.isArray(d.categories) ? d.categories.filter((c) => typeof c === 'string' && c.trim()).map((c) => c.replace(/[\u0000-\u001f,]/g, ' ').trim().slice(0, 40)).slice(0, 40) : [];
-  return { images, notes, categories: cats.length ? cats : ['Autres vêtements'] };
+  const lang = Object.hasOwn(LANGS, d.lang) ? d.lang : 'fr';
+  return { images, notes, categories: cats.length ? cats : ['Autres vêtements'], lang };
 }
 
 async function annonce(request, env) {
@@ -112,7 +115,7 @@ async function annonce(request, env) {
   let out;
   try {
     out = await env.AI.run(AI_FREE_MODEL, {
-      messages: [{ role: 'user', content: [{ type: 'text', text: freeListingPrompt(req.categories, req.notes) }, ...req.images.map((b) => ({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b}` } }))] }],
+      messages: [{ role: 'user', content: [{ type: 'text', text: freeListingPrompt(req.categories, req.notes, req.lang) }, ...req.images.map((b) => ({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b}` } }))] }],
       max_tokens: 900,
       temperature: 0.4,
     });
