@@ -12,6 +12,7 @@
 - [Acheter un lot : le coût de chaque article](https://cngapp.com/guides/rentabiliser-lot-vinted/)
 - [Vinted et impôts : DAC7, faut-il déclarer ?](https://cngapp.com/guides/vinted-impots-dac7/): ventes non imposables ou imposables, seuils de transmission DAC7, sources officielles
 - [Avis des utilisateurs](https://cngapp.com/avis/): avis vérifiés, publiés après relecture
+- [Rejoindre les testeurs](https://cngapp.com/rejoindre/): inscription par e-mail à la bêta, avec consentement et désinscription en un clic
 - [Confidentialité](https://cngapp.com/confidentialite.html)
 
 ## Faits

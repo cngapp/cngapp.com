@@ -51,3 +51,9 @@ h3 { font-size: 19px; margin: 24px 0 8px; }
 .related { list-style: none; padding: 0; display: grid; gap: 10px; }
 .related a { display: block; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--fg); font-weight: 700; }
 .note { border-left: 3px solid var(--g); padding: 4px 0 4px 14px; color: #d4d4d8; }
+.join select { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; font: inherit; font-size: 17px; color: var(--fg); background: #0b0e0c; border: 1px solid var(--line); border-radius: 12px; }
+.join .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+.join .check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: #63f77b; }
+.join #ts { margin: 4px 0 10px; min-height: 65px; }
+.join button { border: 0; font: inherit; font-weight: 800; cursor: pointer; } .join button:disabled { opacity: .6; }
+.join output { display: block; margin: 10px 0; font-weight: 600; }
