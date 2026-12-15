@@ -42,7 +42,6 @@ ul{padding-left:20px} footer{margin-top:40px;padding-top:16px;border-top:1px sol
 <li><strong>Script Google personnel</strong> (option avancée) : si tu l’installes, il tourne dans ton propre compte Google.</li>
 <li><strong>Annonce IA avec ta clé Claude</strong> : si tu entres ta propre clé, les photos et les infos que tu donnes sont envoyées à Anthropic (Claude) quand tu touches « Rédiger l’annonce ». Les e-mails Gmail ne lui sont jamais envoyés.</li>
 <li><strong>Annonce IA gratuite</strong> : sans clé, les photos (3 au plus, réduites) et les infos que tu donnes passent par le serveur de cngapp.com et sont analysées par l’IA de Cloudflare (Workers AI). Elles ne sont pas conservées. Pour limiter les abus, le serveur compte le nombre de demandes par jour à partir d’une empreinte de ton adresse IP (pas l’adresse elle-même), effacée au bout de 2 jours.</li>
-<li><strong>Notifications des tendances</strong> (bêta) : si tu les actives, l’adresse de notification de ton téléphone (fournie par Apple, Google, Mozilla ou Microsoft) est enregistrée sur le serveur de cngapp.com pour t’envoyer les nouvelles tendances. Elle est supprimée quand tu coupes les notifications ou qu’elle n’est plus valable.</li>
 <li><strong>Vérification anti-robots</strong> : avant une annonce IA gratuite ou un avis de testeur, Cloudflare Turnstile vérifie que tu n’es pas un robot (le plus souvent sans rien te demander). <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Confidentialité de Turnstile</a>.</li>
 </ul>
 
@@ -56,7 +55,7 @@ ul{padding-left:20px} footer{margin-top:40px;padding-top:16px;border-top:1px sol
 <p>Si tu laisses un avis (Menu → Avis), ta note, ton texte et le prénom ou pseudo que tu choisis sont enregistrés et, après relecture, publiés sur cngapp.com/avis. Pour en demander le retrait : Instagram @cngvinted.</p>
 
 <h2 id="testeurs">Liste des testeurs (e-mail)</h2>
-<p>Si tu t’inscris sur cngapp.com/rejoindre, ton e-mail, le prénom ou pseudo facultatif, ton pays, la page d’où tu viens, la date et le texte exact de ton accord sont enregistrés. Ils servent uniquement à t’envoyer ton invitation à la bêta et les nouveautés de CNG Vinted, jamais revendus ni transmis. Chaque e-mail contient un lien pour te désinscrire en un clic ; tu peux aussi demander la suppression de ton adresse sur Instagram @cngvinted.</p>
+<p>Si tu t’inscris sur cngapp.com/rejoindre, ton e-mail, le prénom ou pseudo facultatif, ton pays, la page d’où tu viens, la date et le texte exact de ton accord sont enregistrés. Ils servent uniquement à t’envoyer les nouveautés de CNG Vinted, jamais revendus ni transmis. Chaque e-mail contient un lien pour te désinscrire en un clic ; tu peux aussi demander la suppression de ton adresse sur Instagram @cngvinted.</p>
 
 <h2>CNG Vinted Pro</h2>
 <p>Un code Pro est vérifié par cngapp.com à son activation et à l’ouverture de l’appli. Le serveur ne garde qu’une empreinte du code (pas le code lui-même), et compte le nombre d’annonces IA faites avec chaque code par jour.</p>
@@ -64,8 +63,8 @@ ul{padding-left:20px} footer{margin-top:40px;padding-top:16px;border-top:1px sol
 <h2>Hébergement et statistiques de visites</h2>
 <p>Le site cngapp.com est hébergé par Cloudflare. Pour savoir combien de personnes visitent le site et quelles pages sont lues, il utilise Cloudflare Web Analytics : <strong>sans cookie</strong>, sans suivi d’une visite à l’autre, et sans rien de ce que tu enregistres dans l’appli (tes données restent sur ton appareil). <a href="https://www.cloudflare.com/privacypolicy/">Politique de confidentialité de Cloudflare</a>.</p>
 
-<h2>Statistiques d’utilisation anonymes</h2>
-<p>Pour savoir combien de personnes utilisent l’appli, chaque appareil envoie au créateur de l’appli (via son script Google), à l’ouverture puis toutes les 5 minutes tant que l’appli est affichée : un identifiant tiré au hasard sur l’appareil, le type d’appareil (par exemple « iPhone · iOS 18 »), la version de l’appli, le code testeur en version bêta, et si la connexion Google est active. Aucune vente, aucun montant, aucun nom ni adresse e-mail. Tu peux désactiver cet envoi dans Réglages → Statistiques anonymes.</p>
+<h2>Statistiques d’utilisation</h2>
+<p>Pour savoir qui utilise l’appli, chaque appareil envoie au serveur de cngapp.com, à l’ouverture puis toutes les 5 minutes tant que l’appli est affichée : le pseudo que tu as choisi (une seule fois, pas besoin de ton vrai nom), un identifiant tiré au hasard sur l’appareil et la version de l’appli. Le serveur en garde aussi la date de ta première et de ta dernière visite et le nombre de visites. Rien sur ton appareil (ni modèle, ni système, ni écran), aucune vente, aucun montant, aucune adresse e-mail. Seul le créateur de l’appli voit ces informations. Tu peux désactiver cet envoi dans Réglages → Statistiques d’utilisation.</p>
 
 <h2>Conservation et suppression</h2>
 <p>Les données restent sur ton appareil jusqu’à ce que tu les effaces (Réglages de l’appli, ou effacer les données du site dans ton navigateur). Les sauvegardes Drive restent dans ton Drive, où tu peux les supprimer.</p>

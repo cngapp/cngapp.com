@@ -405,19 +405,33 @@ async function deleteTrend(env, id) {
   return { ok: true };
 }
 
+/** Pseudo choisi par l'utilisateur : lettres, chiffres, espace, . _ - ; 2 à 20 caractères. */
+function cleanPseudo(raw) {
+  const p = String(raw || '').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  return p.length >= 2 ? p : null;
+}
+
+/** Ce que l'admin peut voir d'un appareil : rien sur l'appareil lui-même (modèle, système, écran). */
+function publicDevice(r) {
+  return { id: r.id, pseudo: r.pseudo || null, v: r.v, build: r.build, tester: r.tester || null, first: r.first, last: r.last, opens: r.opens };
+}
+
 async function presence(env, d) {
   const id = String(d.id || '').slice(0, 64);
   if (!/^[a-z0-9-]{8,64}$/.test(id)) return { ok: false };
   const now = new Date().toISOString();
   const old = await env.DB.prepare('SELECT data, last FROM appareils WHERE id = ?1').bind(id).first();
-  // au plus une écriture toutes les 4 minutes par appareil
-  if (old && Date.parse(old.last) > Date.now() - 4 * 60_000) return { ok: true };
   const prev = old ? JSON.parse(old.data) : null;
-  const row = {
-    id, v: d.v === 'beta' ? 'beta' : 'officielle', build: String(d.build || '').slice(0, 12),
-    tester: d.tester ? String(d.tester).slice(0, 30) : null, device: String(d.device || '').slice(0, 80), google: d.google === true,
+  // le pseudo est choisi une seule fois : celui déjà enregistré n'est jamais remplacé
+  const pseudo = (prev && prev.pseudo) || cleanPseudo(d.pseudo);
+  const newPseudo = !!pseudo && !(prev && prev.pseudo);
+  // au plus une écriture toutes les 4 minutes par appareil (sauf pour enregistrer le pseudo)
+  if (old && !newPseudo && Date.parse(old.last) > Date.now() - 4 * 60_000) return { ok: true };
+  const row = publicDevice({
+    id, pseudo, v: d.v === 'beta' ? 'beta' : 'officielle', build: String(d.build || '').slice(0, 12),
+    tester: d.tester ? String(d.tester).slice(0, 30) : null,
     first: prev ? prev.first : now, last: now, opens: (prev ? prev.opens : 0) + 1,
-  };
+  });
   await env.DB.prepare('INSERT INTO appareils (id, data, last) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET data = ?2, last = ?3').bind(id, JSON.stringify(row), now).run();
   return { ok: true };
 }
@@ -437,8 +451,10 @@ async function script(request, env) {
     }
     if (action === 'presence') {
       if (!(await isAdminKey(env, url.searchParams.get('key')))) return json({ ok: false, erreur: 'cle' });
+      // efface les détails d'appareil enregistrés avant (modèle, système, écran, Google)
+      await env.DB.prepare("UPDATE appareils SET data = json_remove(data, '$.device', '$.google') WHERE json_extract(data, '$.device') IS NOT NULL OR json_extract(data, '$.google') IS NOT NULL").run().catch(() => null);
       const { results } = await env.DB.prepare('SELECT data FROM appareils ORDER BY last DESC LIMIT 500').all();
-      return json({ ok: true, devices: results.map((r) => JSON.parse(r.data)) });
+      return json({ ok: true, devices: results.map((r) => publicDevice(JSON.parse(r.data))) });
     }
     return json({ ok: true, service: 'cngapp.com' });
   }
@@ -644,7 +660,7 @@ async function avis(path, request, env, waitUntil) {
 // (case non cochée par défaut, texte et date gardés), désinscription en un clic par le lien de chaque e-mail.
 // ---------------------------------------------------------------------------
 
-export const SIGNUP_CONSENT = 'J’accepte de recevoir par e-mail des nouvelles de CNG Vinted (invitation à la bêta, nouveautés). Je peux me désinscrire à tout moment.';
+export const SIGNUP_CONSENT = 'J’accepte de recevoir par e-mail des nouvelles de CNG Vinted (nouveautés à tester). Je peux me désinscrire à tout moment.';
 const SIGNUP_COUNTRIES = ['FR', 'BE', 'CH', 'LU', 'GB', 'ES', 'IT', 'DE', 'AT', 'NL', 'PT', 'PL', 'AUTRE'];
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
 

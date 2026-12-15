@@ -28,7 +28,7 @@
 <nav><a href="/calculateur-benefice-vinted/">Calculateur</a><a href="/guides/">Guides</a><a href="/avis/">Avis</a><a class="cta-sm" href="/">Ouvrir l’appli</a></nav></header>
 <main>
 <h1>Rejoins les testeurs de CNG Vinted</h1>
-<p class="lead">Laisse ton e-mail : tu reçois ton invitation à la bêta et tu testes les nouveautés avant tout le monde. Pas de pub, pas de revente de ton adresse.</p>
+<p class="lead">Laisse ton e-mail : tu es prévenu des nouveautés et tu donnes ton avis avant tout le monde. Pas de pub, pas de revente de ton adresse.</p>
 <form class="card calc join" id="join" novalidate>
 <label>Ton e-mail<input type="email" id="email" required autocomplete="email" inputmode="email" placeholder="toi@exemple.com" maxlength="254"></label>
 <label>Ton prénom ou pseudo <span class="mut">(facultatif)</span><input id="prenom" autocomplete="given-name" maxlength="30"></label>
@@ -36,13 +36,13 @@
 <option value="FR">France</option><option value="BE">Belgique</option><option value="CH">Suisse</option><option value="LU">Luxembourg</option>
 <option value="GB">Royaume-Uni</option><option value="ES">Espagne</option><option value="IT">Italie</option><option value="DE">Allemagne</option>
 <option value="AT">Autriche</option><option value="NL">Pays-Bas</option><option value="PT">Portugal</option><option value="PL">Pologne</option><option value="AUTRE">Autre</option></select></label>
-<label class="check"><input type="checkbox" id="ok"> <span>J’accepte de recevoir par e-mail des nouvelles de CNG Vinted (invitation à la bêta, nouveautés). Je peux me désinscrire à tout moment.</span></label>
+<label class="check"><input type="checkbox" id="ok"> <span>J’accepte de recevoir par e-mail des nouvelles de CNG Vinted (nouveautés à tester). Je peux me désinscrire à tout moment.</span></label>
 <div id="ts"></div>
 <button class="cta" type="submit" id="go">M’inscrire</button>
 <output id="msg" aria-live="polite"></output>
 <p class="mut">Ton e-mail sert uniquement à t’écrire au sujet de CNG Vinted. Chaque e-mail contient un lien pour te désinscrire. Détails : <a href="/confidentialite.html#testeurs">confidentialité</a>.</p></form>
 <section><h2>Ce que tu reçois</h2>
-<ul><li>Ton invitation à la bêta, avec ton code d’accès.</li><li>Les nouveautés à tester, quelques fois par mois au plus.</li><li>La possibilité de dire ce qui manque : c’est comme ça que l’appli avance.</li></ul>
+<ul><li>Les nouveautés à tester, quelques fois par mois au plus.</li><li>La possibilité de dire ce qui manque : c’est comme ça que l’appli avance.</li></ul>
 <p>Tu peux aussi utiliser l’appli tout de suite, sans attendre : elle est gratuite.</p><p><a class="cta ghost" href="/decouvrir/">Découvrir l’appli</a></p></section>
 </main>
 <footer><div class="wrap">
@@ -64,7 +64,7 @@ if(!tok)return say('Patiente une seconde : la vérification anti-robot se charge
 btn.disabled=true;say('Envoi…');
 fetch('/api/inscription/envoyer',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:email,prenom:document.getElementById('prenom').value,pays:document.getElementById('pays').value,source:src,consentement:true,token:tok})})
 .then(function(r){return r.json().catch(function(){return{}})}).then(function(j){
-if(j.ok){f.innerHTML='<p class="big g">C’est noté, merci !</p><p>Tu recevras ton invitation à la bêta par e-mail. Pense à regarder dans tes spams si tu ne vois rien.</p>';return}
+if(j.ok){f.innerHTML='<p class="big g">C’est noté, merci !</p><p>Tu recevras les prochaines nouveautés par e-mail. Pense à regarder dans tes spams si tu ne vois rien.</p>';return}
 btn.disabled=false;tok='';if(wid!==null)turnstile.reset(wid);
 say(j.erreur==='quota'?'Trop d’essais aujourd’hui, réessaie demain.':j.erreur==='verification'?'La vérification anti-robot a échoué, réessaie.':'Ça n’a pas marché, vérifie ton e-mail et réessaie.',1)})
 .catch(function(){btn.disabled=false;say('Pas de connexion ? Réessaie dans un instant.',1)})})})();
