@@ -1,111 +1,19 @@
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aMmCJpp/IyIObtjdXLOzOARuCeEf+JMopJisCvCTHtY=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://gmail.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://challenges.cloudflare.com https://cloudflareinsights.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#090B0A" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="CNG Bêta" />
-    <meta name="description" content="Calcule ton vrai bénéfice sur chaque vente Vinted : ventes enregistrées depuis Gmail, stock, bordereaux en un PDF, bilan. Gratuit, iPhone et Android." />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="fr_FR" />
-    <meta property="og:site_name" content="CNG Vinted" />
-    <meta property="og:title" content="CNG Vinted · Ton vrai bénéfice Vinted, sans tableur" />
-    <meta property="og:description" content="Calcule ce que tu gagnes vraiment sur chaque vente : achat, emballage et options déduits. Gratuit, sur iPhone, Android et PC." />
-    <meta property="og:url" content="https://cngapp.com/" />
-    <meta property="og:image" content="https://cngapp.com/og-cng.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="CNG Vinted : ton vrai bénéfice Vinted, sans tableur. Gratuit sur iPhone, Android et PC." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://cngapp.com/#org","name":"CNG Vinted","url":"https://cngapp.com/","logo":"https://cngapp.com/icon-512.png","sameAs":["https://www.instagram.com/cngvinted/"]},{"@type":"SoftwareApplication","name":"CNG Vinted","url":"https://cngapp.com/","applicationCategory":"FinanceApplication","operatingSystem":"iOS, Android, Web","inLanguage":"fr","description":"Application gratuite pour suivre ses ventes Vinted et calculer son vrai bénéfice : stock, dépenses, bordereaux, bilan et exports.","image":"https://cngapp.com/icon-512.png","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://cngapp.com/#org"}}]}</script>
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icon-180.png" />
-    <title>CNG Vinted Bêta</title>
-    <script type="module" crossorigin src="/beta/assets/index-DR-w8Usb.js"></script>
-    <link rel="stylesheet" crossorigin href="/beta/assets/index-DTTEBx9K.css">
-  </head>
-  <body>
-    <!-- Écran de chargement : affiché immédiatement, avant le JavaScript, puis retiré par l'application -->
-    <div id="splash" role="status" aria-label="Chargement de CNG Vinted">
-      <svg viewBox="40 130 432 270" width="180" height="113" aria-hidden="true">
-        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path class="sp-l" d="M176.3 179.5 A65.0 65.0 0 1 0 176.3 266.5" stroke="#F5F5F5" stroke-width="36"/>
-          <path class="sp-l" d="M212 288 V158 L296 288 V158" stroke="#F5F5F5" stroke-width="36"/>
-          <path class="sp-l" d="M430.3 179.5 A65.0 65.0 0 1 0 447.0 223.0 H386" stroke="#F5F5F5" stroke-width="36"/>
-          <path class="sp-line" pathLength="1" d="M63 372 H290 L330 350 L356 364 L432 314" stroke="#63F77B" stroke-width="22"/>
-          <path class="sp-head" d="M398 314 H432 V348" stroke="#63F77B" stroke-width="22"/>
-        </g>
-      </svg>
-      <h1 class="sp-name">CNG Vinted · compta Vinted gratuite</h1>
-      <div class="sp-skip">Touche l'écran pour passer</div>
-    </div>
-    <script>
-      // dans le navigateur, l'écran de chargement ne dure que 2,5 s : version courte de l'animation, logo complet
-      // (l'appli installée garde la version longue)
-      if (!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && navigator.standalone !== true) document.getElementById('splash').classList.add('sp-fast');
-      // écran de chargement dans la langue choisie (même règle que src/lib/i18n.ts, avant le chargement de l'appli)
-      (function () {
-        var c = null; try { c = localStorage.getItem('cng-pays'); } catch (e) {}
-        var n = (navigator.language || 'fr').slice(0, 2).toLowerCase();
-        var l = { GB: 'en', ES: 'es', IT: 'it', DE: 'de', FR: 'fr' }[c] || (['en', 'es', 'it', 'de'].indexOf(n) >= 0 ? n : 'fr');
-        var t = { en: ['CNG Vinted · free Vinted bookkeeping', 'Tap the screen to skip'], es: ['CNG Vinted · contabilidad Vinted gratis', 'Toca la pantalla para saltar'],
-          it: ['CNG Vinted · contabilità Vinted gratuita', 'Tocca lo schermo per saltare'], de: ['CNG Vinted · kostenlose Vinted-Buchhaltung', 'Tippe auf den Bildschirm zum Überspringen'] }[l];
-        if (t) { document.documentElement.lang = l; document.querySelector('#splash .sp-name').textContent = t[0]; document.querySelector('#splash .sp-skip').textContent = t[1]; }
-      })();
-      // toucher l'écran de chargement le fait disparaître tout de suite
-      document.getElementById('splash').addEventListener('click', function () {
-        window.__splashSkipped = true;
-        this.classList.add('sp-hide');
-        var el = this;
-        setTimeout(function () { el.remove(); }, 850);
-      });
-    </script>
-    <style>
-      html { background: var(--bg, #090B0A); } body { margin: 0; }
-      #splash { position: fixed; inset: 0; z-index: 100; background: #090B0A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; transition: opacity .8s ease, visibility .8s; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-      #splash.sp-hide { opacity: 0; visibility: hidden; }
-      #splash .sp-name { margin: 0; color: #A1A1AA; font: 600 15px/1 'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif; letter-spacing: .02em; opacity: 0; animation: sp-fade 1.5s 5s ease forwards; }
-      #splash .sp-l { opacity: 0; animation: sp-fade 2s ease forwards; }
-      #splash .sp-l:nth-child(2) { animation-delay: .9s; }
-      #splash .sp-l:nth-child(3) { animation-delay: 1.8s; }
-      #splash .sp-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sp-draw 4s 3.5s cubic-bezier(.45,0,.25,1) forwards; }
-      #splash .sp-head { opacity: 0; animation: sp-fade .6s 7.4s ease forwards; }
-      #splash .sp-skip { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); color: #6B6F6B; font: 500 13px/1 'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif; opacity: 0; animation: sp-fade 1s 2.5s ease forwards; }
-      #splash.sp-fast .sp-l { animation-duration: .5s; }
-      #splash.sp-fast .sp-l:nth-child(1) { animation-delay: 0s; }
-      #splash.sp-fast .sp-l:nth-child(2) { animation-delay: .15s; }
-      #splash.sp-fast .sp-l:nth-child(3) { animation-delay: .3s; }
-      #splash.sp-fast .sp-line { animation-duration: .9s; animation-delay: .55s; }
-      #splash.sp-fast .sp-head { animation-duration: .3s; animation-delay: 1.4s; }
-      #splash.sp-fast .sp-name { animation-duration: .5s; animation-delay: .9s; }
-      #splash.sp-fast .sp-skip { display: none; }
-      @keyframes sp-draw { to { stroke-dashoffset: 0; } }
-      @keyframes sp-fade { to { opacity: 1; } }
-      @media (prefers-reduced-motion: reduce) {
-        #splash *, #splash .sp-line { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; }
-      }
-    </style>
-    <!-- Contenu lu par les moteurs et les robots d'IA qui n'exécutent pas le JavaScript (et visible sans JavaScript) :
-         l'appli le remplace dès qu'elle démarre. Même contenu que la page /decouvrir/, en résumé. -->
-    <div id="root"><main class="pre">
-      <h2>Ta compta Vinted, sans tableur</h2>
-      <p>CNG Vinted est une appli gratuite pour les vendeurs Vinted : elle calcule ce que tu gagnes vraiment sur chaque vente, prix d’achat, emballage et options payantes déduits. Sans abonnement, sur iPhone, Android et ordinateur.</p>
-      <ul>
-        <li><b>Ventes enregistrées toutes seules</b> depuis les e-mails Vinted (Gmail en lecture seule, jamais ton mot de passe Vinted).</li>
-        <li><b>Bénéfice réel</b> de chaque article et bilan du mois.</li>
-        <li><b>Stock et lots</b> : coût de chaque article, articles qui dorment.</li>
-        <li><b>Bordereaux</b> imprimés d’un coup, en étiquette 10 × 15 ou en A4.</li>
-        <li><b>Exports</b> Excel, PDF et CSV.</li>
-      </ul>
-      <p>Tes données restent sur ton téléphone. CNG Vinted est un outil indépendant, sans lien avec Vinted.</p>
-      <p><a href="/decouvrir/">Découvrir l’appli</a> · <a href="/calculateur-benefice-vinted/">Calculateur de bénéfice Vinted</a> · <a href="/guides/">Guides pour vendeurs</a> · <a href="/avis/">Avis</a></p>
-    </main></div>
-    <style>.pre { max-width: 640px; margin: 0 auto; padding: 32px 16px; color: #F5F5F5; font: 16px/1.6 system-ui, -apple-system, sans-serif; } .pre a { color: #63F77B; }</style>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CNG Vinted</title>
+<meta http-equiv="refresh" content="0; url=/">
+<link rel="canonical" href="https://cngapp.com/">
+<script>
+// La version bêta n'existe plus (15/12/2026) : tout le monde utilise https://cngapp.com/.
+// Les données d'un testeur restent sur son appareil et sont reprises par l'appli à la première ouverture.
+try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { if (/\/beta\/$/.test(r.scope)) r.unregister(); }); }); } catch (e) {}
+location.replace('/' + location.hash);
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#090b0a;color:#f5f5f5;font:16px system-ui,sans-serif;text-align:center;padding:24px}a{color:#63f77b}</style>
+</head>
+<body><p>La version bêta est terminée.<br><a href="/">Ouvrir CNG Vinted</a></p></body>
 </html>

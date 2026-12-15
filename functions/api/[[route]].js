@@ -660,7 +660,7 @@ async function avis(path, request, env, waitUntil) {
 // (case non cochée par défaut, texte et date gardés), désinscription en un clic par le lien de chaque e-mail.
 // ---------------------------------------------------------------------------
 
-export const SIGNUP_CONSENT = 'J’accepte de recevoir par e-mail des nouvelles de CNG Vinted (invitation à la bêta, nouveautés). Je peux me désinscrire à tout moment.';
+export const SIGNUP_CONSENT = 'J’accepte de recevoir par e-mail des nouvelles de CNG Vinted (nouveautés à tester). Je peux me désinscrire à tout moment.';
 const SIGNUP_COUNTRIES = ['FR', 'BE', 'CH', 'LU', 'GB', 'ES', 'IT', 'DE', 'AT', 'NL', 'PT', 'PL', 'AUTRE'];
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
 
