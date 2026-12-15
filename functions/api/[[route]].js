@@ -405,19 +405,33 @@ async function deleteTrend(env, id) {
   return { ok: true };
 }
 
+/** Pseudo choisi par l'utilisateur : lettres, chiffres, espace, . _ - ; 2 à 20 caractères. */
+function cleanPseudo(raw) {
+  const p = String(raw || '').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  return p.length >= 2 ? p : null;
+}
+
+/** Ce que l'admin peut voir d'un appareil : rien sur l'appareil lui-même (modèle, système, écran). */
+function publicDevice(r) {
+  return { id: r.id, pseudo: r.pseudo || null, v: r.v, build: r.build, tester: r.tester || null, first: r.first, last: r.last, opens: r.opens };
+}
+
 async function presence(env, d) {
   const id = String(d.id || '').slice(0, 64);
   if (!/^[a-z0-9-]{8,64}$/.test(id)) return { ok: false };
   const now = new Date().toISOString();
   const old = await env.DB.prepare('SELECT data, last FROM appareils WHERE id = ?1').bind(id).first();
-  // au plus une écriture toutes les 4 minutes par appareil
-  if (old && Date.parse(old.last) > Date.now() - 4 * 60_000) return { ok: true };
   const prev = old ? JSON.parse(old.data) : null;
-  const row = {
-    id, v: d.v === 'beta' ? 'beta' : 'officielle', build: String(d.build || '').slice(0, 12),
-    tester: d.tester ? String(d.tester).slice(0, 30) : null, device: String(d.device || '').slice(0, 80), google: d.google === true,
+  // le pseudo est choisi une seule fois : celui déjà enregistré n'est jamais remplacé
+  const pseudo = (prev && prev.pseudo) || cleanPseudo(d.pseudo);
+  const newPseudo = !!pseudo && !(prev && prev.pseudo);
+  // au plus une écriture toutes les 4 minutes par appareil (sauf pour enregistrer le pseudo)
+  if (old && !newPseudo && Date.parse(old.last) > Date.now() - 4 * 60_000) return { ok: true };
+  const row = publicDevice({
+    id, pseudo, v: d.v === 'beta' ? 'beta' : 'officielle', build: String(d.build || '').slice(0, 12),
+    tester: d.tester ? String(d.tester).slice(0, 30) : null,
     first: prev ? prev.first : now, last: now, opens: (prev ? prev.opens : 0) + 1,
-  };
+  });
   await env.DB.prepare('INSERT INTO appareils (id, data, last) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET data = ?2, last = ?3').bind(id, JSON.stringify(row), now).run();
   return { ok: true };
 }
@@ -437,8 +451,10 @@ async function script(request, env) {
     }
     if (action === 'presence') {
       if (!(await isAdminKey(env, url.searchParams.get('key')))) return json({ ok: false, erreur: 'cle' });
+      // efface les détails d'appareil enregistrés avant (modèle, système, écran, Google)
+      await env.DB.prepare("UPDATE appareils SET data = json_remove(data, '$.device', '$.google') WHERE json_extract(data, '$.device') IS NOT NULL OR json_extract(data, '$.google') IS NOT NULL").run().catch(() => null);
       const { results } = await env.DB.prepare('SELECT data FROM appareils ORDER BY last DESC LIMIT 500').all();
-      return json({ ok: true, devices: results.map((r) => JSON.parse(r.data)) });
+      return json({ ok: true, devices: results.map((r) => publicDevice(JSON.parse(r.data))) });
     }
     return json({ ok: true, service: 'cngapp.com' });
   }
@@ -640,11 +656,78 @@ async function avis(path, request, env, waitUntil) {
 }
 
 // ---------------------------------------------------------------------------
+// Liste des testeurs : inscription par e-mail depuis cngapp.com/rejoindre, avec consentement explicite
+// (case non cochée par défaut, texte et date gardés), désinscription en un clic par le lien de chaque e-mail.
+// ---------------------------------------------------------------------------
+
+export const SIGNUP_CONSENT = 'J’accepte de recevoir par e-mail des nouvelles de CNG Vinted (invitation à la bêta, nouveautés). Je peux me désinscrire à tout moment.';
+const SIGNUP_COUNTRIES = ['FR', 'BE', 'CH', 'LU', 'GB', 'ES', 'IT', 'DE', 'AT', 'NL', 'PT', 'PL', 'AUTRE'];
+const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
+
+export function cleanSignup(d) {
+  if (!d || d.consentement !== true) return null;
+  const email = typeof d.email === 'string' ? d.email.trim().toLowerCase() : '';
+  if (email.length > 254 || !EMAIL_RE.test(email)) return null;
+  const prenom = typeof d.prenom === 'string' ? d.prenom.replace(/[^\p{L}\p{N} ._'-]/gu, '').trim().slice(0, 30) : '';
+  const pays = SIGNUP_COUNTRIES.includes(d.pays) ? d.pays : 'AUTRE';
+  const source = typeof d.source === 'string' ? d.source.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) : '';
+  return { email, prenom, pays, source };
+}
+
+const SIGNUP_TABLE = 'CREATE TABLE IF NOT EXISTS inscriptions (email TEXT PRIMARY KEY, prenom TEXT NOT NULL, pays TEXT NOT NULL, source TEXT NOT NULL, consentement TEXT NOT NULL, cree TEXT NOT NULL, jeton TEXT NOT NULL, desinscrit TEXT)';
+export const unsubscribeLink = (jeton) => `https://cngapp.com/api/inscription/desinscrire?j=${jeton}`;
+
+const smallPage = (title, text) => new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><link rel="stylesheet" href="/site.css"></head><body><main><h1>${title}</h1><p class="lead">${text}</p><p><a class="cta" href="/decouvrir/">Retour à CNG Vinted</a></p></main></body></html>`,
+  { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+
+async function unsubscribe(request, env) {
+  const j = new URL(request.url).searchParams.get('j') || '';
+  if (/^[a-f0-9]{32}$/.test(j)) {
+    await env.DB.prepare(SIGNUP_TABLE).run();
+    await env.DB.prepare('UPDATE inscriptions SET desinscrit = ?1 WHERE jeton = ?2 AND desinscrit IS NULL').bind(new Date().toISOString(), j).run();
+  }
+  // même réponse que le lien soit connu ou non : on ne dit pas qui est inscrit
+  return smallPage('Tu es désinscrit', 'Tu ne recevras plus d’e-mails de CNG Vinted. Tu peux te réinscrire quand tu veux sur cngapp.com/rejoindre.');
+}
+
+async function inscription(path, request, env, waitUntil) {
+  const d = await request.json().catch(() => null) || {};
+  const op = path.slice('/api/inscription/'.length);
+  await env.DB.prepare(SIGNUP_TABLE).run();
+  if (op === 'envoyer') {
+    const ip = request.headers.get('cf-connecting-ip') || '';
+    if (!(await turnstileOk(env, d.token, ip))) return fail(403, 'verification');
+    const r = cleanSignup(d);
+    if (!r) return fail(400, 'inscription');
+    if (!(await underLimit(env.DB, `inscr:${day()}:${await sha256hex(ip)}`, 5))) return fail(429, 'quota');
+    const now = new Date().toISOString();
+    const jeton = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const old = await env.DB.prepare('SELECT desinscrit FROM inscriptions WHERE email = ?1').bind(r.email).first();
+    // déjà inscrit : on renouvelle le consentement (et on annule une ancienne désinscription), le lien de désinscription reste le même
+    await env.DB.prepare('INSERT INTO inscriptions (email, prenom, pays, source, consentement, cree, jeton, desinscrit) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, NULL) ON CONFLICT(email) DO UPDATE SET prenom = ?2, pays = ?3, consentement = ?5, desinscrit = NULL')
+      .bind(r.email, r.prenom, r.pays, r.source, `${SIGNUP_CONSENT} (${now})`, now, jeton).run();
+    if (env.APPS_SCRIPT_URL && (!old || old.desinscrit)) {
+      const mail = fetch(env.APPS_SCRIPT_URL, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+        body: JSON.stringify({ app: 'cng-vinted', relais: env.RELAIS || '', title: 'Nouvel inscrit sur la liste des testeurs', message: `${r.prenom || '(sans prénom)'} · ${r.email} · ${r.pays}${r.source ? ` · venu de ${r.source}` : ''}\n\nListe complète : https://cngapp.com/#/admin → Inscrits`, contact: '' }) }).catch(() => null);
+      if (waitUntil) waitUntil(mail); else await mail;
+    }
+    return json({ ok: true });
+  }
+  if (!(await isAdminKey(env, d.key))) return json({ ok: false, erreur: 'cle' }, 403);
+  if (op === 'liste') {
+    const { results } = await env.DB.prepare('SELECT email, prenom, pays, source, cree, jeton, desinscrit FROM inscriptions ORDER BY cree DESC LIMIT 5000').all();
+    return json({ ok: true, inscrits: results.map(({ jeton, ...x }) => ({ ...x, lien: unsubscribeLink(jeton) })) });
+  }
+  return fail(404, 'inconnu');
+}
+
+// ---------------------------------------------------------------------------
 
 export async function onRequest({ request, env, waitUntil }) {
   const path = new URL(request.url).pathname.replace(/\/+$/, '');
   if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
   if (path === '/api/script' && request.method === 'GET') return script(request, env).catch(() => fail(500, 'serveur'));
+  if (path === '/api/inscription/desinscrire' && request.method === 'GET') return unsubscribe(request, env).catch(() => fail(500, 'serveur'));
   if (path === '/api/avis/publics' && request.method === 'GET') return json({ ok: true, avis: await publishedReviews(env).catch(() => []) });
   if (request.method !== 'POST') return fail(405, 'methode');
   // uniquement depuis le site lui-même (pas d'autres sites qui utiliseraient ces services)
@@ -664,6 +747,7 @@ export async function onRequest({ request, env, waitUntil }) {
         if (path.startsWith('/api/cloud/')) return await cloud(path, request, env);
         if (path.startsWith('/api/pro/')) return await pro(path, request, env);
         if (path.startsWith('/api/avis/')) return await avis(path, request, env, waitUntil);
+        if (path.startsWith('/api/inscription/')) return await inscription(path, request, env, waitUntil);
         return fail(404, 'inconnu');
     }
   } catch {
