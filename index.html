@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QHssoX2NpY7WEXfBmjjQmwtIMZVWQ9cDKa0oKObriVs=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://gmail.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://challenges.cloudflare.com https://cloudflareinsights.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#06131A" />
+    <meta name="theme-color" content="#061418" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -27,8 +27,8 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <title>CNG Vinted — Appli gratuite de compta Vinted</title>
-    <script type="module" crossorigin src="/assets/index-BUldiQd1.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BjsylXx4.css">
+    <script type="module" crossorigin src="/assets/index-BZyOqVum.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-C_wgICko.css">
   </head>
   <body>
     <!-- Écran de chargement : affiché immédiatement, avant le JavaScript, puis retiré par l'application -->
@@ -36,11 +36,11 @@
       <div class="sp-glow" aria-hidden="true"></div>
       <h1 class="sp-title">CNG Vinted · compta Vinted gratuite</h1>
       <div class="sp-logo" aria-hidden="true">
-        <svg viewBox="0 0 320 80" fill="none" stroke="#F2FBF7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 320 80" fill="none" stroke="#F5FAF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
           <path class="sp-l sp-c" pathLength="1" d="M88 4 H40 A36 36 0 0 0 40 76 H88"/>
           <path class="sp-l sp-n" pathLength="1" d="M124 76 V4 L196 76 V4"/>
           <path class="sp-l sp-g" pathLength="1" d="M316 4 H268 A36 36 0 0 0 268 76 H298 A18 18 0 0 0 316 58 V40"/>
-          <path class="sp-l sp-a" pathLength="1" d="M316 40 H276" stroke="#2FD98B"/>
+          <path class="sp-l sp-a" pathLength="1" d="M316 40 H276" stroke="#20D99A"/>
         </svg>
       </div>
       <div class="sp-load"><span class="sp-bar" aria-hidden="true"><i></i></span><span class="sp-text">Préparation de votre espace</span></div>
@@ -65,12 +65,12 @@
       });
     </script>
     <style>
-      html { background: var(--bg, #06131A); } body { margin: 0; }
+      html { background: var(--bg, #061418); } body { margin: 0; }
       #splash { position: fixed; inset: 0; z-index: 100; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; will-change: opacity; transition: opacity .6s cubic-bezier(.4,0,.2,1), visibility 0s .6s;
-        background: radial-gradient(75% 60% at 0% 6%, rgba(22,128,84,.85) 0%, rgba(18,92,74,.5) 35%, rgba(16,56,68,.22) 65%, rgba(6,19,26,0) 100%), radial-gradient(80% 50% at 100% 100%, rgba(18,104,72,.62) 0%, rgba(15,62,68,.34) 48%, rgba(6,19,26,0) 100%), #06131A; }
+        background: radial-gradient(75% 60% at 0% 6%, rgba(22,128,84,.85) 0%, rgba(18,92,74,.5) 35%, rgba(16,56,68,.22) 65%, rgba(6,20,24,0) 100%), radial-gradient(80% 50% at 100% 100%, rgba(18,104,72,.62) 0%, rgba(15,62,68,.34) 48%, rgba(6,20,24,0) 100%), #061418; }
       #splash.sp-hide { opacity: 0; visibility: hidden; pointer-events: none; }
       /* halo derrière le logo : seules l'opacité et l'échelle bougent (carte graphique, pas de flou recalculé) */
-      #splash .sp-glow { position: absolute; left: 50%; top: 50%; width: min(130vw, 760px); height: min(80vw, 460px); margin: calc(min(80vw, 460px) / -2) 0 0 calc(min(130vw, 760px) / -2); background: radial-gradient(closest-side, rgba(47,217,139,.19), rgba(47,217,139,.12) 25%, rgba(47,217,139,.055) 50%, rgba(47,217,139,.015) 75%, rgba(47,217,139,0)); opacity: 0; will-change: transform, opacity; animation: sp-glow 2.8s .3s cubic-bezier(.22,.61,.36,1) forwards; }
+      #splash .sp-glow { position: absolute; left: 50%; top: 50%; width: min(130vw, 760px); height: min(80vw, 460px); margin: calc(min(80vw, 460px) / -2) 0 0 calc(min(130vw, 760px) / -2); background: radial-gradient(closest-side, rgba(32,217,154,.19), rgba(32,217,154,.12) 25%, rgba(32,217,154,.055) 50%, rgba(32,217,154,.015) 75%, rgba(32,217,154,0)); opacity: 0; will-change: transform, opacity; animation: sp-glow 2.8s .3s cubic-bezier(.22,.61,.36,1) forwards; }
       #splash .sp-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
       #splash .sp-logo { position: relative; width: min(58vw, 330px); transition: transform .6s cubic-bezier(.4,0,.2,1); }
       #splash.sp-hide .sp-logo { transform: scale(1.04); }
@@ -81,9 +81,9 @@
       #splash .sp-g { animation-delay: .85s; }
       #splash .sp-a { animation-duration: .6s, .2s; animation-delay: 2.45s; }
       #splash .sp-load { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + max(40px, 9vh)); display: flex; flex-direction: column; align-items: center; gap: 18px; opacity: 0; animation: sp-fade .6s .5s ease forwards; }
-      #splash .sp-bar { position: relative; width: 112px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(242,251,247,.14); }
-      #splash .sp-bar i { position: absolute; inset: 0; width: 40%; border-radius: 2px; background: #2FD98B; will-change: transform; animation: sp-slide 1.5s cubic-bezier(.45,0,.55,1) infinite; }
-      #splash .sp-text { color: rgba(226,240,235,.78); font: 400 14px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: .02em; }
+      #splash .sp-bar { position: relative; width: 112px; height: 2px; border-radius: 2px; overflow: hidden; background: #1C3534; }
+      #splash .sp-bar i { position: absolute; inset: 0; width: 40%; border-radius: 2px; background: #20D99A; will-change: transform; animation: sp-slide 1.5s cubic-bezier(.45,0,.55,1) infinite; }
+      #splash .sp-text { color: #91A39E; font: 400 14px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: .02em; }
       @keyframes sp-draw { to { stroke-dashoffset: 0; } }
       @keyframes sp-fade { to { opacity: 1; } }
       @keyframes sp-glow { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
@@ -109,6 +109,6 @@
       <p>Tes données restent sur ton téléphone. CNG Vinted est un outil indépendant, sans lien avec Vinted.</p>
       <p><a href="/decouvrir/">Découvrir l’appli</a> · <a href="/calculateur-benefice-vinted/">Calculateur de bénéfice Vinted</a> · <a href="/guides/">Guides pour vendeurs</a> · <a href="/avis/">Avis</a></p>
     </main></div>
-    <style>.pre { max-width: 640px; margin: 0 auto; padding: 32px 16px; color: #F5F5F5; font: 16px/1.6 system-ui, -apple-system, sans-serif; } .pre a { color: #63F77B; }</style>
+    <style>.pre { max-width: 640px; margin: 0 auto; padding: 32px 16px; color: #F5FAF8; font: 16px/1.6 system-ui, -apple-system, sans-serif; } .pre a { color: #20D99A; }</style>
   </body>
 </html>

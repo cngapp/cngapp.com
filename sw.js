@@ -2,7 +2,7 @@
 // Les données ne passent jamais par ici : elles restent dans IndexedDB sur l'appareil.
 const SCOPE = self.registration.scope;
 // un cache par version publiée (principale et bêta partagent le même site)
-const CACHE = 'vpa-v7:' + SCOPE;
+const CACHE = 'vpa-v8:' + SCOPE;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll([SCOPE, SCOPE + 'manifest.webmanifest', SCOPE + 'icon.svg'])));
