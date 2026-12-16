@@ -2,9 +2,9 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aMmCJpp/IyIObtjdXLOzOARuCeEf+JMopJisCvCTHtY=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://gmail.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://challenges.cloudflare.com https://cloudflareinsights.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QHssoX2NpY7WEXfBmjjQmwtIMZVWQ9cDKa0oKObriVs=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://gmail.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://challenges.cloudflare.com https://cloudflareinsights.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#090B0A" />
+    <meta name="theme-color" content="#06131A" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,78 +17,81 @@
     <meta property="og:title" content="CNG Vinted" />
     <meta property="og:description" content="Calcule ce que tu gagnes vraiment sur chaque vente : achat, emballage et options déduits. Gratuit, sur iPhone, Android et PC." />
     <meta property="og:url" content="https://cngapp.com/" />
-    <meta property="og:image" content="https://cngapp.com/og-cng-logo.jpg" />
+    <meta property="og:image" content="https://cngapp.com/og-cng-lignes.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Logo CNG Vinted" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://cngapp.com/#org","name":"CNG Vinted","url":"https://cngapp.com/","logo":"https://cngapp.com/icon-512.png","sameAs":["https://www.instagram.com/cngvinted/"]},{"@type":"SoftwareApplication","name":"CNG Vinted","url":"https://cngapp.com/","applicationCategory":"FinanceApplication","operatingSystem":"iOS, Android, Web","inLanguage":"fr","description":"Application gratuite pour suivre ses ventes Vinted et calculer son vrai bénéfice : stock, dépenses, bordereaux, bilan et exports.","image":"https://cngapp.com/icon-512.png","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://cngapp.com/#org"}}]}</script>
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <title>CNG Vinted — Appli gratuite de compta Vinted</title>
-    <script type="module" crossorigin src="/assets/index-BMV9YfeY.js"></script>
+    <script type="module" crossorigin src="/assets/index-BUldiQd1.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-BjsylXx4.css">
   </head>
   <body>
     <!-- Écran de chargement : affiché immédiatement, avant le JavaScript, puis retiré par l'application -->
-    <div id="splash" role="status" aria-label="Chargement de CNG Vinted">
-      <svg viewBox="40 130 432 270" width="180" height="113" aria-hidden="true">
-        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path class="sp-l" d="M176.3 179.5 A65.0 65.0 0 1 0 176.3 266.5" stroke="#F5F5F5" stroke-width="36"/>
-          <path class="sp-l" d="M212 288 V158 L296 288 V158" stroke="#F5F5F5" stroke-width="36"/>
-          <path class="sp-l" d="M430.3 179.5 A65.0 65.0 0 1 0 447.0 223.0 H386" stroke="#F5F5F5" stroke-width="36"/>
-          <path class="sp-line" pathLength="1" d="M63 372 H290 L330 350 L356 364 L432 314" stroke="#63F77B" stroke-width="22"/>
-          <path class="sp-head" d="M398 314 H432 V348" stroke="#63F77B" stroke-width="22"/>
-        </g>
-      </svg>
-      <h1 class="sp-name">CNG Vinted · compta Vinted gratuite</h1>
-      <div class="sp-skip">Touche l'écran pour passer</div>
+    <div id="splash" role="status">
+      <div class="sp-glow" aria-hidden="true"></div>
+      <h1 class="sp-title">CNG Vinted · compta Vinted gratuite</h1>
+      <div class="sp-logo" aria-hidden="true">
+        <svg viewBox="0 0 320 80" fill="none" stroke="#F2FBF7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path class="sp-l sp-c" pathLength="1" d="M88 4 H40 A36 36 0 0 0 40 76 H88"/>
+          <path class="sp-l sp-n" pathLength="1" d="M124 76 V4 L196 76 V4"/>
+          <path class="sp-l sp-g" pathLength="1" d="M316 4 H268 A36 36 0 0 0 268 76 H298 A18 18 0 0 0 316 58 V40"/>
+          <path class="sp-l sp-a" pathLength="1" d="M316 40 H276" stroke="#2FD98B"/>
+        </svg>
+      </div>
+      <div class="sp-load"><span class="sp-bar" aria-hidden="true"><i></i></span><span class="sp-text">Préparation de votre espace</span></div>
     </div>
     <script>
-      // dans le navigateur, l'écran de chargement ne dure que 2,5 s : version courte de l'animation, logo complet
-      // (l'appli installée garde la version longue)
-      if (!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && navigator.standalone !== true) document.getElementById('splash').classList.add('sp-fast');
+      // début de l'animation : App.tsx la laisse se terminer avant le fondu
+      window.__splashStart = performance.now();
       // écran de chargement dans la langue choisie (même règle que src/lib/i18n.ts, avant le chargement de l'appli)
       (function () {
         var c = null; try { c = localStorage.getItem('cng-pays'); } catch (e) {}
         var n = (navigator.language || 'fr').slice(0, 2).toLowerCase();
         var l = { GB: 'en', ES: 'es', IT: 'it', DE: 'de', FR: 'fr' }[c] || (['en', 'es', 'it', 'de'].indexOf(n) >= 0 ? n : 'fr');
-        var t = { en: ['CNG Vinted · free Vinted bookkeeping', 'Tap the screen to skip'], es: ['CNG Vinted · contabilidad Vinted gratis', 'Toca la pantalla para saltar'],
-          it: ['CNG Vinted · contabilità Vinted gratuita', 'Tocca lo schermo per saltare'], de: ['CNG Vinted · kostenlose Vinted-Buchhaltung', 'Tippe auf den Bildschirm zum Überspringen'] }[l];
-        if (t) { document.documentElement.lang = l; document.querySelector('#splash .sp-name').textContent = t[0]; document.querySelector('#splash .sp-skip').textContent = t[1]; }
+        var t = { en: ['CNG Vinted · free Vinted bookkeeping', 'Preparing your space'], es: ['CNG Vinted · contabilidad Vinted gratis', 'Preparando tu espacio'],
+          it: ['CNG Vinted · contabilità Vinted gratuita', 'Prepariamo il tuo spazio'], de: ['CNG Vinted · kostenlose Vinted-Buchhaltung', 'Dein Bereich wird vorbereitet'] }[l];
+        if (t) { document.documentElement.lang = l; document.querySelector('#splash .sp-title').textContent = t[0]; document.querySelector('#splash .sp-text').textContent = t[1]; }
       })();
       // toucher l'écran de chargement le fait disparaître tout de suite
       document.getElementById('splash').addEventListener('click', function () {
-        window.__splashSkipped = true;
         this.classList.add('sp-hide');
         var el = this;
-        setTimeout(function () { el.remove(); }, 850);
+        setTimeout(function () { el.remove(); }, 650);
       });
     </script>
     <style>
-      html { background: var(--bg, #090B0A); } body { margin: 0; }
-      #splash { position: fixed; inset: 0; z-index: 100; background: #090B0A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; transition: opacity .8s ease, visibility .8s; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-      #splash.sp-hide { opacity: 0; visibility: hidden; }
-      #splash .sp-name { margin: 0; color: #A1A1AA; font: 600 15px/1 'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif; letter-spacing: .02em; opacity: 0; animation: sp-fade 1.5s 5s ease forwards; }
-      #splash .sp-l { opacity: 0; animation: sp-fade 2s ease forwards; }
-      #splash .sp-l:nth-child(2) { animation-delay: .9s; }
-      #splash .sp-l:nth-child(3) { animation-delay: 1.8s; }
-      #splash .sp-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sp-draw 4s 3.5s cubic-bezier(.45,0,.25,1) forwards; }
-      #splash .sp-head { opacity: 0; animation: sp-fade .6s 7.4s ease forwards; }
-      #splash .sp-skip { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); color: #6B6F6B; font: 500 13px/1 'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif; opacity: 0; animation: sp-fade 1s 2.5s ease forwards; }
-      #splash.sp-fast .sp-l { animation-duration: .5s; }
-      #splash.sp-fast .sp-l:nth-child(1) { animation-delay: 0s; }
-      #splash.sp-fast .sp-l:nth-child(2) { animation-delay: .15s; }
-      #splash.sp-fast .sp-l:nth-child(3) { animation-delay: .3s; }
-      #splash.sp-fast .sp-line { animation-duration: .9s; animation-delay: .55s; }
-      #splash.sp-fast .sp-head { animation-duration: .3s; animation-delay: 1.4s; }
-      #splash.sp-fast .sp-name { animation-duration: .5s; animation-delay: .9s; }
-      #splash.sp-fast .sp-skip { display: none; }
+      html { background: var(--bg, #06131A); } body { margin: 0; }
+      #splash { position: fixed; inset: 0; z-index: 100; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; will-change: opacity; transition: opacity .6s cubic-bezier(.4,0,.2,1), visibility 0s .6s;
+        background: radial-gradient(75% 60% at 0% 6%, rgba(22,128,84,.85) 0%, rgba(18,92,74,.5) 35%, rgba(16,56,68,.22) 65%, rgba(6,19,26,0) 100%), radial-gradient(80% 50% at 100% 100%, rgba(18,104,72,.62) 0%, rgba(15,62,68,.34) 48%, rgba(6,19,26,0) 100%), #06131A; }
+      #splash.sp-hide { opacity: 0; visibility: hidden; pointer-events: none; }
+      /* halo derrière le logo : seules l'opacité et l'échelle bougent (carte graphique, pas de flou recalculé) */
+      #splash .sp-glow { position: absolute; left: 50%; top: 50%; width: min(130vw, 760px); height: min(80vw, 460px); margin: calc(min(80vw, 460px) / -2) 0 0 calc(min(130vw, 760px) / -2); background: radial-gradient(closest-side, rgba(47,217,139,.19), rgba(47,217,139,.12) 25%, rgba(47,217,139,.055) 50%, rgba(47,217,139,.015) 75%, rgba(47,217,139,0)); opacity: 0; will-change: transform, opacity; animation: sp-glow 2.8s .3s cubic-bezier(.22,.61,.36,1) forwards; }
+      #splash .sp-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      #splash .sp-logo { position: relative; width: min(58vw, 330px); transition: transform .6s cubic-bezier(.4,0,.2,1); }
+      #splash.sp-hide .sp-logo { transform: scale(1.04); }
+      #splash svg { display: block; width: 100%; height: auto; overflow: visible; }
+      #splash .sp-l { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; opacity: 0; animation: sp-draw 1.8s cubic-bezier(.6,0,.2,1) forwards, sp-fade .4s linear forwards; }
+      #splash .sp-c { animation-delay: .15s; }
+      #splash .sp-n { animation-delay: .5s; }
+      #splash .sp-g { animation-delay: .85s; }
+      #splash .sp-a { animation-duration: .6s, .2s; animation-delay: 2.45s; }
+      #splash .sp-load { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + max(40px, 9vh)); display: flex; flex-direction: column; align-items: center; gap: 18px; opacity: 0; animation: sp-fade .6s .5s ease forwards; }
+      #splash .sp-bar { position: relative; width: 112px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(242,251,247,.14); }
+      #splash .sp-bar i { position: absolute; inset: 0; width: 40%; border-radius: 2px; background: #2FD98B; will-change: transform; animation: sp-slide 1.5s cubic-bezier(.45,0,.55,1) infinite; }
+      #splash .sp-text { color: rgba(226,240,235,.78); font: 400 14px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: .02em; }
       @keyframes sp-draw { to { stroke-dashoffset: 0; } }
       @keyframes sp-fade { to { opacity: 1; } }
+      @keyframes sp-glow { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+      @keyframes sp-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
       @media (prefers-reduced-motion: reduce) {
-        #splash *, #splash .sp-line { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; }
+        #splash *, #splash .sp-l { animation: none !important; transition: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; }
+        #splash.sp-hide .sp-logo { transform: none; }
+        #splash .sp-bar i { transform: translateX(75%); }
       }
     </style>
     <!-- Contenu lu par les moteurs et les robots d'IA qui n'exécutent pas le JavaScript (et visible sans JavaScript) :
