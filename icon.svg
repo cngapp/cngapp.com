@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#090B0A"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M176.3 179.5 A65.0 65.0 0 1 0 176.3 266.5" stroke="#F5F5F5" stroke-width="36"/>
-    <path d="M212 288 V158 L296 288 V158" stroke="#F5F5F5" stroke-width="36"/>
-    <path d="M430.3 179.5 A65.0 65.0 0 1 0 447.0 223.0 H386" stroke="#F5F5F5" stroke-width="36"/>
-    <path d="M63 372 H290 L330 350 L356 364 L432 314" stroke="#63F77B" stroke-width="22"/>
-    <path d="M398 314 H432 V348" stroke="#63F77B" stroke-width="22"/>
-  </g>
+  <defs>
+    <radialGradient id="a" gradientUnits="userSpaceOnUse" cx="0" cy="20" r="400"><stop offset="0" stop-color="#16875A"/><stop offset=".4" stop-color="#125C4A" stop-opacity=".6"/><stop offset="1" stop-color="#06131A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b" gradientUnits="userSpaceOnUse" cx="512" cy="512" r="340"><stop offset="0" stop-color="#126848" stop-opacity=".85"/><stop offset=".5" stop-color="#0F3E44" stop-opacity=".4"/><stop offset="1" stop-color="#06131A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#06131A"/><rect width="512" height="512" rx="112" fill="url(#a)"/><rect width="512" height="512" rx="112" fill="url(#b)"/>
+  <g transform="translate(256 256) scale(1.04) translate(-172 -60)" fill="none" stroke="#F2FBF7" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M100 0 H60 A60 60 0 0 0 60 120 H100"/><path d="M132 120 V0 L212 120 V0"/><path d="M344 0 H304 A60 60 0 0 0 304 120 H322 A22 22 0 0 0 344 98 V60"/><path d="M344 60 H296" stroke="#2FD98B"/></g>
 </svg>
