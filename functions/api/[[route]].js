@@ -362,7 +362,7 @@ async function jarvisVoice(request, env, fetcher = fetch) {
         expireTime: new Date(now + JARVIS.voiceMinutes * 60_000).toISOString(),
         newSessionExpireTime: new Date(now + 60_000).toISOString(),
         // sans fieldMask, toute la configuration ci-dessous est verrouillée dans le jeton
-        bidiGenerateContentSetup: { setup },
+        bidiGenerateContentSetup: setup,
       }),
     });
   } catch { return fail(503, 'ia'); }
