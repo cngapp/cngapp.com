@@ -149,7 +149,7 @@ const GEMINI = 'https://generativelanguage.googleapis.com';
 const S = (description, extra = {}) => ({ type: 'STRING', description, ...extra });
 const N = (description) => ({ type: 'NUMBER', description });
 const DATE = 'Date au format AAAA-MM-JJ';
-export const JARVIS_SCREENS = ['accueil', 'stock', 'ventes', 'depenses', 'bilan', 'invendus', 'statistiques', 'objectifs', 'previsions', 'tresorerie', 'annonce', 'synchro', 'notifications', 'reglages', 'resume', 'fiscal', 'exports', 'achat', 'vente', 'republier', 'a-valider', 'couts', 'journal', 'veille'];
+export const JARVIS_SCREENS = ['accueil', 'stock', 'ventes', 'depenses', 'bilan', 'invendus', 'statistiques', 'objectifs', 'previsions', 'tresorerie', 'annonce', 'synchro', 'notifications', 'reglages', 'resume', 'fiscal', 'exports', 'achat', 'vente', 'republier', 'a-valider', 'couts', 'journal', 'veille', 'rapport'];
 const B = (description) => ({ type: 'BOOLEAN', description });
 const I = (description) => ({ type: 'INTEGER', description });
 const PERIODE = { type: 'OBJECT', properties: { debut: S(DATE), fin: S(DATE) }, required: ['debut', 'fin'] };
@@ -178,6 +178,7 @@ export const JARVIS_TOOLS = [{ functionDeclarations: [
   { name: 'oublier', description: 'Efface de la mémoire les informations qui correspondent au texte donné.',
     parameters: { type: 'OBJECT', properties: { texte: S('Ce qu’il faut oublier') }, required: ['texte'] } },
   { name: 'point_business', description: 'Point complet sur le business, calculé par l’appli : aujourd’hui, 7 derniers jours comparés aux 7 précédents, mois en cours comparé au même nombre de jours du mois dernier, stock, objectifs, et constats classés par priorité (problèmes, opportunités, points forts) avec l’écran où agir. À appeler pour « fais-moi le point », « comment va mon business », « que dois-je améliorer », « bilan général ».' },
+  { name: 'rapport_du_matin', description: 'Rapport du matin calculé par l’appli : chiffres d’hier (chiffre d’affaires, bénéfice, ventes, dépenses) comparés à la moyenne des 7 jours d’avant, évolution du stock, anomalies, objectifs du mois et 3 recommandations prioritaires. À appeler pour « le rapport du matin », « comment s’est passée hier ? », « quoi de neuf ce matin ? ».' },
   { name: 'alertes_proactives', description: 'Ce que la surveillance de JARVIS a détecté sur les données (stock dormant, marges, baisse du bénéfice, dépenses, objectifs, ventes à perte, annulations, synchro Gmail, sauvegarde) : alertes classées par priorité avec la donnée concernée et l’action recommandée, et missions préparées (nouveau prix raisonné). À appeler pour « qu’as-tu détecté ? », « des alertes ? », « qu’est-ce qui mérite mon attention ? ».' },
   { name: 'achats', description: 'Achats d’une période : nombre, total dépensé, frais, derniers achats, et achats non rentables (articles vendus à perte, articles en stock dont le prix prévu est sous le seuil de rentabilité).', parameters: PERIODE },
   { name: 'ventes', description: 'Ventes d’une période, une par une (articles, encaissé, coût, frais, bénéfice, marge, statut, paiement), meilleures ventes et ventes à perte.',
@@ -212,6 +213,7 @@ Règles absolues :
 - Pour une demande imprécise, déduis le sens probable ; si un élément indispensable manque (période, montant, nom d’article), pose UNE question courte, puis reprends la demande d’origine avec la réponse.
 - Ne remplis jamais un paramètre d’outil avec une valeur de remplacement (« article non précisé », « inconnu », « article ») : pose la question d’abord. Exemple : « Ajoute un achat de 25 euros » → « Quel article as-tu acheté ? ».
 - Aucune donnée n’est modifiée sans confirmation : pour toute action (achat, dépense, vente, modification d’article, objectif, export), appelle l’outil « preparer_… », puis dis que la confirmation est affichée à l’écran. Ne dis jamais « c’est enregistré » avant le message de confirmation de l’appli. Ajouter un article au stock = enregistrer son achat.
+- Pour « le rapport du matin », « comment s’est passée hier ? » ou « quoi de neuf ce matin ? », appelle rapport_du_matin et commence par sa phrase d’ouverture.
 - Pour « qu’as-tu détecté ? », « des alertes ? », « qu’est-ce qui mérite mon attention ? », appelle alertes_proactives (surveillance de l’appli) ; une mission de prix se prépare avec preparer_modification_article, jamais sans confirmation.
 - Pour un point général (« fais-moi le point », « comment ça va », « que dois-je améliorer »), appelle TOUJOURS point_business, même si <chiffres_du_jour> semble suffire : présente la situation, les problèmes par priorité et au plus 3 actions concrètes, puis propose d’en lancer une. Ne cite que les constats donnés par l’outil.
 - Les outils de consultation affichent aussi une carte avec les chiffres clés à l’écran : ne recopie pas toute la liste, donne l’essentiel, l’explication et la suite à donner.
