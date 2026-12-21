@@ -963,6 +963,7 @@ export async function onRequest({ request, env, waitUntil }) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
   if (path === '/api/script' && request.method === 'GET') return script(request, env).catch(() => fail(500, 'serveur'));
   if (path === '/api/inscription/desinscrire' && request.method === 'GET') return unsubscribe(request, env).catch(() => fail(500, 'serveur'));
+  if (path === '/api/jarvis/etat' && request.method === 'GET') return json({ ok: true, configure: !!env.GEMINI_API_KEY });
   if (path === '/api/avis/publics' && request.method === 'GET') return json({ ok: true, avis: await publishedReviews(env).catch(() => []) });
   if (request.method !== 'POST') return fail(405, 'methode');
   // uniquement depuis le site lui-même (pas d'autres sites qui utiliseraient ces services)
