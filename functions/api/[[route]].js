@@ -155,8 +155,7 @@ export const JARVIS_TOOLS = [{ functionDeclarations: [
     parameters: { type: 'OBJECT', properties: { debut: S(DATE), fin: S(DATE) }, required: ['debut', 'fin'] } },
   { name: 'objectif', description: 'Avancement de l’objectif du mois en cours (ou du mois donné).',
     parameters: { type: 'OBJECT', properties: { mois: S('Mois au format AAAA-MM (facultatif)') } } },
-  { name: 'alertes', description: 'Ce qui mérite l’attention maintenant : articles qui dorment, ventes à perte, paiements en attente, justificatifs manquants, sauvegarde, objectifs. Calculé par l’appli, jamais estimé.',
-    parameters: { type: 'OBJECT', properties: {} } },
+  { name: 'alertes', description: 'Ce qui mérite l’attention maintenant : articles qui dorment, ventes à perte, paiements en attente, justificatifs manquants, sauvegarde, objectifs. Calculé par l’appli, jamais estimé.' },
   { name: 'ouvrir_ecran', description: 'Affiche un écran de l’appli à l’utilisateur. « annonce » ouvre l’écran qui prépare une annonce à partir de photos.',
     parameters: { type: 'OBJECT', properties: { ecran: S('Écran à ouvrir', { enum: JARVIS_SCREENS }) }, required: ['ecran'] } },
   { name: 'preparer_achat', description: 'Prépare l’enregistrement d’un achat d’article. Rien n’est enregistré tant que l’utilisateur n’a pas confirmé sur l’écran. N’invente jamais le nom ni le prix : demande-les s’ils manquent.',
@@ -235,7 +234,11 @@ async function jarvisChat(request, env) {
   try {
     r = await fetch(`${GEMINI}/v1beta/models/${JARVIS.textModel}:streamGenerateContent?alt=sse`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body) });
   } catch { return fail(503, 'ia'); }
-  if (!r.ok || !r.body) return fail(r.status === 429 ? 429 : 502, r.status === 429 ? 'quota-gemini' : 'ia');
+  if (!r.ok || !r.body) {
+    // raison donnée par Gemini (jamais la clé), pour comprendre un refus
+    const e = await r.json().catch(() => null);
+    return json({ ok: false, erreur: r.status === 429 ? 'quota-gemini' : 'ia', statut: r.status, detail: String(e?.error?.message ?? '').slice(0, 300) }, r.status === 429 ? 429 : 502);
+  }
   return new Response(r.body, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
@@ -275,7 +278,7 @@ async function jarvisVoice(request, env, fetcher = fetch) {
     });
   } catch { return fail(503, 'ia'); }
   const j = await r.json().catch(() => null);
-  if (!r.ok || !j || typeof j.name !== 'string') return fail(502, 'jeton');
+  if (!r.ok || !j || typeof j.name !== 'string') return json({ ok: false, erreur: 'jeton', statut: r.status, detail: String(j?.error?.message ?? '').slice(0, 300) }, 502);
   return json({ ok: true, token: j.name, model: setup.model, minutes: JARVIS.voiceMinutes });
 }
 
