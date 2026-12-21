@@ -10,7 +10,9 @@
  *   POST /api/jarvis/*          CNG JARVIS (Gemini) : chat en flux, jeton de voix temps réel limité, état
  *   POST /api/avis/*            Avis des utilisateurs (modérés par l'admin), publiés sur /avis/
  *   POST /api/push/vente        Notification de vente envoyée par le script Google personnel de l'utilisateur (jeton)
- *   POST /api/push/bilan        Rappel du bilan du dimanche (appelé par le Worker programmé « cng-bilan »)
+ *   POST /api/push/bilan        Réveil programmé (Worker « cng-bilan », toutes les heures à :30) : bilan du dimanche (17 h 30 UTC)
+ *                               et rapport du matin des appareils dont c'est l'heure choisie (message sans aucune donnée)
+ *   GET  /api/push/etat         Heure du dernier réveil programmé (pour vérifier qu'il est bien actif)
  *   GET|POST /api/script        Tendances partagées (bêta) et statistiques d'utilisation, avec le même protocole que
  *                               l'ancien script Google (données dans la base D1 au lieu du Drive)
  *
@@ -457,7 +459,7 @@ export async function sendPush(env, sub, message, fetcher = fetch) {
   return r.status;
 }
 
-export const TOPICS = ['tendances', 'bilan', 'ventes'];
+export const TOPICS = ['tendances', 'bilan', 'ventes', 'rapport'];
 
 /** Abonnement d'un appareil, avec ses sujets. Les anciens abonnements (sans sujets) = tendances. */
 async function readSub(env, key) {
@@ -484,6 +486,10 @@ async function abonner(request, env) {
     row.jetonHash = await sha256hex(`jeton:${jeton}`);
     await env.CNG.put(`jeton:${row.jetonHash}`, key);
   }
+  // rapport du matin : heure choisie (0-23) dans le fuseau du téléphone
+  const rp = d.rapport && typeof d.rapport === 'object' ? d.rapport : null;
+  if (rp && Number.isInteger(rp.heure) && rp.heure >= 0 && rp.heure <= 23 && validTz(rp.tz)) row.rapport = { heure: rp.heure, tz: rp.tz };
+  else if (old && old.rapport) row.rapport = old.rapport;
   if (!topics.ventes && row.jetonHash) { await env.CNG.delete(`jeton:${row.jetonHash}`); row.jetonHash = null; }
   if (!TOPICS.some((t) => topics[t])) { await env.CNG.delete(key); return json({ ok: true, topics }); }
   await env.CNG.put(key, JSON.stringify(row));
@@ -500,21 +506,60 @@ async function desabonner(request, env) {
   return json({ ok: true });
 }
 
-/** Envoie un message à tous les abonnés d'un sujet ; oublie les abonnements expirés. */
-async function broadcast(env, topic, msg) {
+/** Passe sur chaque abonnement ; `pick` choisit le message à lui envoyer (ou rien). Oublie les abonnements expirés. */
+async function eachSub(env, pick) {
   let sent = 0, cursor;
   do {
     const page = await env.CNG.list({ prefix: 'abo:', cursor });
     await Promise.all(page.keys.map(async ({ name }) => {
       const sub = await readSub(env, name);
-      if (!sub || !sub.topics[topic]) return;
-      const status = await sendPush(env, sub, msg).catch(() => 0);
-      if (status === 404 || status === 410) { await env.CNG.delete(name); if (sub.jetonHash) await env.CNG.delete(`jeton:${sub.jetonHash}`); }
-      else if (status >= 200 && status < 300) sent++;
+      const msgs = sub ? pick(sub) : [];
+      for (const msg of msgs) {
+        const status = await sendPush(env, sub, msg).catch(() => 0);
+        if (status === 404 || status === 410) { await env.CNG.delete(name); if (sub.jetonHash) await env.CNG.delete(`jeton:${sub.jetonHash}`); return; }
+        if (status >= 200 && status < 300) sent++;
+      }
     }));
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
   return sent;
+}
+
+/** Envoie un message à tous les abonnés d'un sujet. */
+const broadcast = (env, topic, msg) => eachSub(env, (sub) => (sub.topics[topic] ? [msg] : []));
+
+export function validTz(tz) {
+  if (typeof tz !== 'string' || tz.length > 64 || !/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(tz)) return false;
+  try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; }
+}
+/** Date (AAAA-MM-JJ) et heure (0-23) locales d'un fuseau. */
+export function localParts(now, tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(now).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) % 24 };
+}
+
+const BILAN = { title: '📊 Ton bilan de la semaine', body: 'Ventes, bénéfice, articles qui dorment : jette un œil avant d’attaquer la semaine.', url: '#/bilan' };
+
+/**
+ * Réveil programmé (toutes les heures) : bilan du dimanche à 17 h 30 UTC (comme avant), et rapport du matin
+ * pour les appareils dont c'est l'heure choisie. Le message du rapport ne contient AUCUNE donnée : le téléphone
+ * calcule lui-même son rapport (service worker) à partir de ses données locales.
+ */
+export async function scheduledPush(env, now = new Date()) {
+  await env.CNG.put('cron:dernier', now.toISOString());
+  const sunday = now.getUTCDay() === 0 && now.getUTCHours() === 17;
+  let bilan = 0, rapport = 0;
+  const sent = await eachSub(env, (sub) => {
+    const out = [];
+    if (sunday && sub.topics.bilan) { out.push({ ...BILAN, tag: `bilan-${day()}` }); bilan++; }
+    if (sub.topics.rapport) {
+      const conf = sub.rapport || { heure: 7, tz: 'Europe/Paris' };
+      const lp = localParts(now, conf.tz);
+      if (lp.hour === conf.heure) { out.push({ type: 'rapport', title: 'Rapport du matin', body: 'Ton rapport du matin est prêt.', url: '#/rapport', tag: `rapport-${lp.date}` }); rapport++; }
+    }
+    return out;
+  });
+  return { envoyes: sent, bilan, rapport };
 }
 
 /** Vente détectée par le script Google personnel de l'utilisateur : notification sur SES appareils. */
@@ -536,8 +581,7 @@ async function pushVente(request, env) {
 
 async function pushBilan(request, env) {
   if (!env.CRON_SECRET || request.headers.get('x-cron') !== env.CRON_SECRET) return fail(403, 'cron');
-  const sent = await broadcast(env, 'bilan', { title: '📊 Ton bilan de la semaine', body: 'Ventes, bénéfice, articles qui dorment : jette un œil avant d’attaquer la semaine.', url: '#/bilan', tag: `bilan-${day()}` });
-  return json({ ok: true, envoyes: sent });
+  return json({ ok: true, ...(await scheduledPush(env)) });
 }
 
 /** Message de notification pour une tendance (données venant du script Google, déjà publiques). */
@@ -1060,6 +1104,7 @@ export async function onRequest({ request, env, waitUntil }) {
   if (path === '/api/script' && request.method === 'GET') return script(request, env).catch(() => fail(500, 'serveur'));
   if (path === '/api/inscription/desinscrire' && request.method === 'GET') return unsubscribe(request, env).catch(() => fail(500, 'serveur'));
   if (path === '/api/jarvis/etat' && request.method === 'GET') return await jarvisState(request, env);
+  if (path === '/api/push/etat' && request.method === 'GET') return json({ ok: true, dernierReveil: (await env.CNG.get('cron:dernier').catch(() => null)) || null });
   if (path === '/api/avis/publics' && request.method === 'GET') return json({ ok: true, avis: await publishedReviews(env).catch(() => []) });
   if (request.method !== 'POST') return fail(405, 'methode');
   // uniquement depuis le site lui-même (pas d'autres sites qui utiliseraient ces services)
