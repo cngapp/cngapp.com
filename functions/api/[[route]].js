@@ -132,6 +132,8 @@ async function annonce(request, env) {
 
 export const JARVIS = {
   textModel: 'gemini-3.8-flash',
+  // si le modèle principal est saturé (503) ou limité (429), le serveur essaie les suivants
+  fallbackModels: ['gemini-3.6-flash', 'gemini-3.5-flash-lite'],
   liveModel: 'gemini-3.8-live',
   voice: 'Charon',
   // anti-abus : par adresse IP et pour tout le site, par jour
@@ -231,9 +233,13 @@ async function jarvisChat(request, env) {
     generationConfig: { temperature: 0.4, maxOutputTokens: 1200 },
   };
   let r;
-  try {
-    r = await fetch(`${GEMINI}/v1beta/models/${JARVIS.textModel}:streamGenerateContent?alt=sse`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body) });
-  } catch { return fail(503, 'ia'); }
+  for (const model of [JARVIS.textModel, ...JARVIS.fallbackModels]) {
+    try {
+      r = await fetch(`${GEMINI}/v1beta/models/${model}:streamGenerateContent?alt=sse`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body) });
+    } catch { r = null; continue; }
+    if (r.ok || ![429, 500, 503].includes(r.status)) break;
+  }
+  if (!r) return fail(503, 'ia');
   if (!r.ok || !r.body) {
     // raison donnée par Gemini (jamais la clé), pour comprendre un refus
     const e = await r.json().catch(() => null);
