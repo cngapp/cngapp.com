@@ -6,7 +6,6 @@
  *   POST /api/push/desabonner   Retire l'abonnement
  *   POST /api/push/tendance     Prévient les abonnés de la dernière tendance publiée (une seule fois par tendance)
  *   POST /api/cloud/*           Sauvegarde et synchro chiffrées SUR L'APPAREIL (le serveur ne peut pas les lire)
- *   POST /api/pro/*             Codes Pro (créés par l'admin) : annonce IA illimitée
  *   POST /api/avis/*            Avis des utilisateurs (modérés par l'admin), publiés sur /avis/
  *   POST /api/push/vente        Notification de vente envoyée par le script Google personnel de l'utilisateur (jeton)
  *   POST /api/push/bilan        Rappel du bilan du dimanche (appelé par le Worker programmé « cng-bilan »)
@@ -18,7 +17,8 @@
  */
 
 export const AI_FREE_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
-export const LIMITS = { perIpPerDay: 12, totalPerDay: 400, proPerDay: 150, proTotalPerDay: 2000, images: 3, imageChars: 600_000 };
+// annonces IA : ouvertes à tous ; seules des limites très hautes bloquent les abus
+export const LIMITS = { perIpPerDay: 150, totalPerDay: 2000, images: 3, imageChars: 600_000 };
 const CONDITIONS = ['Neuf avec étiquette', 'Neuf sans étiquette', 'Très bon état', 'Bon état', 'Satisfaisant'];
 const PUSH_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com|[a-z0-9.-]+\.push\.apple\.com)$/;
 
@@ -104,14 +104,8 @@ async function annonce(request, env) {
   const req = cleanListingRequest(d);
   if (!req) return fail(400, 'photos');
   const today = day();
-  const pro = await proStatus(env, d.pro);
-  if (pro) {
-    if (!(await underLimit(env.DB, `iapro:${today}`, LIMITS.proTotalPerDay))) return fail(429, 'quota-global');
-    if (!(await underLimit(env.DB, `iapro:${today}:${pro.hash}`, LIMITS.proPerDay))) return fail(429, 'quota-pro');
-  } else {
-    if (!(await underLimit(env.DB, `ia:${today}`, LIMITS.totalPerDay))) return fail(429, 'quota-global');
-    if (!(await underLimit(env.DB, `ia:${today}:${await sha256hex(ip)}`, LIMITS.perIpPerDay))) return fail(429, 'quota');
-  }
+  if (!(await underLimit(env.DB, `ia:${today}`, LIMITS.totalPerDay))) return fail(429, 'quota-global');
+  if (!(await underLimit(env.DB, `ia:${today}:${await sha256hex(ip)}`, LIMITS.perIpPerDay))) return fail(429, 'quota');
   let out;
   try {
     out = await env.AI.run(AI_FREE_MODEL, {
@@ -552,59 +546,6 @@ async function cloud(path, request, env) {
 }
 
 // ---------------------------------------------------------------------------
-// Pro : codes d'activation créés par l'admin (seule leur empreinte est gardée)
-// ---------------------------------------------------------------------------
-
-export const normPro = (c) => (typeof c === 'string' ? c.toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
-
-export async function proStatus(env, code) {
-  const c = normPro(code);
-  if (c.length < 12 || c.length > 32) return null;
-  const hash = await sha256hex(`pro:${c}`);
-  const row = await env.DB.prepare('SELECT label, expire, revoque FROM pro_codes WHERE hash = ?1').bind(hash).first();
-  if (!row || row.revoque || (row.expire && Date.parse(row.expire) < Date.now())) return null;
-  return { hash, expire: row.expire || null };
-}
-
-function newProCode() {
-  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const b = crypto.getRandomValues(new Uint8Array(12));
-  const s = [...b].map((x) => A[x % A.length]).join('');
-  return `PRO-${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8, 12)}`;
-}
-
-async function pro(path, request, env) {
-  const d = await request.json().catch(() => null) || {};
-  const op = path.slice('/api/pro/'.length);
-  if (op === 'verifier') {
-    const ip = request.headers.get('cf-connecting-ip') || '';
-    if (!(await underLimit(env.DB, `proverif:${day()}:${await sha256hex(ip)}`, 30))) return fail(429, 'quota');
-    const st = await proStatus(env, d.code);
-    return json(st ? { ok: true, pro: true, expire: st.expire } : { ok: false, erreur: 'code' });
-  }
-  if (!(await isAdminKey(env, d.key))) return json({ ok: false, erreur: 'cle' }, 403);
-  if (op === 'creer') {
-    const code = newProCode();
-    const months = Number.isInteger(d.mois) && d.mois > 0 && d.mois <= 36 ? d.mois : null;
-    const exp = months ? new Date(Date.now() + months * 30.44 * 86400_000).toISOString() : null;
-    const label = typeof d.label === 'string' ? d.label.slice(0, 60) : '';
-    await env.DB.prepare('INSERT INTO pro_codes (hash, label, cree, expire, revoque) VALUES (?1, ?2, ?3, ?4, 0)').bind(await sha256hex(`pro:${normPro(code)}`), label, new Date().toISOString(), exp).run();
-    return json({ ok: true, code, expire: exp });
-  }
-  if (op === 'liste') {
-    const { results } = await env.DB.prepare('SELECT hash, label, cree, expire, revoque FROM pro_codes ORDER BY cree DESC LIMIT 200').all();
-    return json({ ok: true, codes: results.map((r) => ({ id: r.hash.slice(0, 12), label: r.label, cree: r.cree, expire: r.expire, revoque: !!r.revoque })) });
-  }
-  if (op === 'revoquer') {
-    const id = typeof d.id === 'string' && /^[a-f0-9]{12}$/.test(d.id) ? d.id : null;
-    if (!id) return fail(400, 'id');
-    await env.DB.prepare('UPDATE pro_codes SET revoque = 1 WHERE substr(hash, 1, 12) = ?1').bind(id).run();
-    return json({ ok: true });
-  }
-  return fail(404, 'inconnu');
-}
-
-// ---------------------------------------------------------------------------
 // Avis des utilisateurs : déposés depuis l'appli, publiés seulement après validation par l'admin
 // ---------------------------------------------------------------------------
 
@@ -745,7 +686,6 @@ export async function onRequest({ request, env, waitUntil }) {
       case '/api/push/bilan': return await pushBilan(request, env);
       default:
         if (path.startsWith('/api/cloud/')) return await cloud(path, request, env);
-        if (path.startsWith('/api/pro/')) return await pro(path, request, env);
         if (path.startsWith('/api/avis/')) return await avis(path, request, env, waitUntil);
         if (path.startsWith('/api/inscription/')) return await inscription(path, request, env, waitUntil);
         return fail(404, 'inconnu');
