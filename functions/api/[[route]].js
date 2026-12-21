@@ -232,12 +232,18 @@ async function jarvisChat(request, env) {
     contents, tools: JARVIS_TOOLS,
     generationConfig: { temperature: 0.4, maxOutputTokens: 1200 },
   };
-  let r;
+  let r = null;
   for (const model of [JARVIS.textModel, ...JARVIS.fallbackModels]) {
+    // un modèle qui ne commence pas à répondre en 20 s est abandonné pour le suivant
+    const ac = new AbortController();
+    const t0 = Date.now();
+    const timer = setTimeout(() => ac.abort(), 20_000);
     try {
-      r = await fetch(`${GEMINI}/v1beta/models/${model}:streamGenerateContent?alt=sse`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body) });
-    } catch { r = null; continue; }
-    if (r.ok || ![429, 500, 503].includes(r.status)) break;
+      r = await fetch(`${GEMINI}/v1beta/models/${model}:streamGenerateContent?alt=sse`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body), signal: ac.signal });
+    } catch { r = null; }
+    clearTimeout(timer);
+    console.log(`jarvis ${model} ${r ? r.status : 'délai'} ${Date.now() - t0} ms`);
+    if (r && (r.ok || ![429, 500, 503].includes(r.status))) break;
   }
   if (!r) return fail(503, 'ia');
   if (!r.ok || !r.body) {
