@@ -6,6 +6,7 @@
  *   POST /api/push/desabonner   Retire l'abonnement
  *   POST /api/push/tendance     Prévient les abonnés de la dernière tendance publiée (une seule fois par tendance)
  *   POST /api/cloud/*           Sauvegarde et synchro chiffrées SUR L'APPAREIL (le serveur ne peut pas les lire)
+ *   POST /api/admin/stats       Tableau de bord admin (chiffres agrégés, clé admin obligatoire)
  *   POST /api/avis/*            Avis des utilisateurs (modérés par l'admin), publiés sur /avis/
  *   POST /api/push/vente        Notification de vente envoyée par le script Google personnel de l'utilisateur (jeton)
  *   POST /api/push/bilan        Rappel du bilan du dimanche (appelé par le Worker programmé « cng-bilan »)
@@ -663,6 +664,142 @@ async function inscription(path, request, env, waitUntil) {
 }
 
 // ---------------------------------------------------------------------------
+// Tableau de bord admin : chiffres agrégés, calculés ici (réservé à l'admin)
+// ---------------------------------------------------------------------------
+// Seules les données réellement enregistrées sont utilisées : pour chaque appareil, le pseudo, la version,
+// la première et la dernière visite et le nombre d'ouvertures (pas d'historique visite par visite).
+// Ce qui n'est pas mesuré est renvoyé à null (« Données indisponibles » dans l'appli), jamais estimé.
+
+const DAY_MS = 86_400_000;
+const ONLINE_MS = 6 * 60_000;
+export const ACQ = ['google', 'tiktok', 'instagram', 'facebook', 'reddit', 'direct', 'autre'];
+
+/** Même regroupement que l'appli : un pseudo = une personne (majuscules, accents, ponctuation ignorés). */
+function personKey(r) {
+  const k = String(r.pseudo || r.tester || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  return k.length >= 2 ? k : `#${r.id}`;
+}
+function persons(devices) {
+  const by = new Map();
+  for (const r of [...devices].sort((a, b) => String(b.last).localeCompare(String(a.last)))) {
+    const t0 = Date.parse(r.first), t1 = Date.parse(r.last);
+    if (!Number.isFinite(t0) || !Number.isFinite(t1)) continue;
+    const k = personKey(r), u = by.get(k);
+    if (!u) { by.set(k, { pseudo: r.pseudo || null, build: r.build || '', first: t0, last: t1, opens: Number(r.opens) || 0, devices: 1 }); continue; }
+    u.devices += 1; u.opens += Number(r.opens) || 0;
+    if (t0 < u.first) u.first = t0;
+  }
+  return [...by.values()];
+}
+export function sourceGroup(src) {
+  const s = String(src || '').toLowerCase();
+  if (!s) return 'direct';
+  for (const k of ['google', 'tiktok', 'instagram', 'facebook', 'reddit']) if (s.includes(k)) return k;
+  if (s === 'ig' || s === 'insta') return 'instagram';
+  if (s === 'fb') return 'facebook';
+  if (s === 'tt') return 'tiktok';
+  return 'autre';
+}
+const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
+const evo = (cur, prev) => (prev ? Math.round(((cur - prev) / prev) * 1000) / 10 : null);
+const ymd = (t) => new Date(t).toISOString().slice(0, 10);
+/** Lundi (UTC) de la semaine d'une date. */
+const weekOf = (t) => { const d = new Date(ymd(t) + 'T00:00:00Z'); return d.getTime() - ((d.getUTCDay() + 6) % 7) * DAY_MS; };
+
+/**
+ * Calcule le tableau de bord pour la période [from, to[ (millisecondes). Fonction pure, testée.
+ * data = { devices, signups: [{source, cree, desinscrit}], ia: {date: n}, reviews: {statut: n}, cloud: {total, active30} }
+ */
+export function computeAdminStats(data, from, to, now = Date.now()) {
+  const ps = persons(data.devices || []);
+  const len = Math.max(DAY_MS, to - from);
+  const pFrom = from - len;
+  const inP = (t) => t >= from && t < to;
+  const inPrev = (t) => t >= pFrom && t < from;
+  const live = to >= now - DAY_MS; // période qui va jusqu'à maintenant : l'activité y est connue
+  const seen = (ms) => ps.filter((u) => u.last >= now - ms).length;
+  const newCur = ps.filter((u) => inP(u.first)).length, newPrev = ps.filter((u) => inPrev(u.first)).length;
+  const pseudoCur = ps.filter((u) => inP(u.first) && u.pseudo).length;
+  // nouveaux par jour sur la période (au plus 366 jours)
+  const days = [];
+  for (let t = Date.parse(ymd(from) + 'T00:00:00Z'); t < to && days.length < 366; t += DAY_MS) days.push(ymd(t));
+  const perDay = new Map(days.map((d) => [d, 0]));
+  for (const u of ps) { const d = ymd(u.first); if (perDay.has(d) && inP(u.first)) perDay.set(d, perDay.get(d) + 1); }
+  // fidélisation : revenu au moins 7 (ou 30) jours après sa première visite, parmi ceux arrivés depuis assez longtemps
+  // éligible : arrivé depuis au moins 2 × n jours, pour avoir eu n jours de plus pour revenir
+  const ret = (n) => {
+    const elig = ps.filter((u) => u.first <= now - 2 * n * DAY_MS);
+    return { eligibles: elig.length, revenus: elig.filter((u) => u.last - u.first >= n * DAY_MS).length, taux: pct(elig.filter((u) => u.last - u.first >= n * DAY_MS).length, elig.length) };
+  };
+  const weeks = [];
+  for (let w = weekOf(now), i = 0; i < 8; i++, w -= 7 * DAY_MS) {
+    const c = ps.filter((u) => u.first >= w && u.first < w + 7 * DAY_MS);
+    const elig = c.filter((u) => u.first <= now - 14 * DAY_MS);
+    weeks.push({ semaine: ymd(w), arrives: c.length, actifs7: c.filter((u) => u.last >= now - 7 * DAY_MS).length, revenus7: elig.length ? elig.filter((u) => u.last - u.first >= 7 * DAY_MS).length : null, eligibles7: elig.length });
+  }
+  const builds = new Map();
+  for (const u of ps) if (u.last >= now - 30 * DAY_MS) builds.set(u.build || '?', (builds.get(u.build || '?') || 0) + 1);
+  const sig = (data.signups || []).filter((r) => !r.desinscrit);
+  const acq = (list) => Object.fromEntries(ACQ.map((k) => [k, list.filter((r) => sourceGroup(r.source) === k).length]));
+  const sigCur = sig.filter((r) => inP(Date.parse(r.cree)));
+  const sigPrev = sig.filter((r) => inPrev(Date.parse(r.cree)));
+  const row = (u) => ({ pseudo: u.pseudo, cree: new Date(u.first).toISOString(), vu: new Date(u.last).toISOString(), ouvertures: u.opens, appareils: u.devices, actif: u.last >= now - 7 * DAY_MS });
+  return {
+    periode: { debut: new Date(from).toISOString(), fin: new Date(to).toISOString(), jours: Math.round(len / DAY_MS) },
+    calcule: new Date(now).toISOString(),
+    kpi: {
+      enLigne: seen(ONLINE_MS),
+      actifs1: seen(DAY_MS), actifs7: seen(7 * DAY_MS), actifs30: seen(30 * DAY_MS),
+      actifsPeriode: live ? ps.filter((u) => u.last >= from).length : null,
+      total: ps.length, appareils: (data.devices || []).length, avecPseudo: ps.filter((u) => u.pseudo).length,
+      nouveaux: { valeur: newCur, precedent: newPrev, evolution: evo(newCur, newPrev) },
+      inscrits: { valeur: sigCur.length, precedent: sigPrev.length, evolution: evo(sigCur.length, sigPrev.length), total: sig.length },
+    },
+    nouveauxParJour: days.map((d) => ({ jour: d, n: perDay.get(d) })),
+    retention: { j7: ret(7), j30: ret(30), cohortes: weeks.reverse() },
+    entonnoir: [
+      { etape: 'visiteurs', valeur: null },
+      { etape: 'presentation', valeur: null },
+      { etape: 'ouverture', valeur: newCur },
+      { etape: 'pseudo', valeur: pseudoCur },
+      { etape: 'configuration', valeur: null },
+      { etape: 'premiere_action', valeur: null },
+    ],
+    acquisition: { inscritsPeriode: acq(sigCur), inscritsTotal: acq(sig), visiteurs: null },
+    versions: [...builds.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([build, n]) => ({ build, n })),
+    fonctions: {
+      annoncesIA: data.ia || {},
+      avis: data.reviews || {},
+      sauvegardes: data.cloud || null,
+      autres: null,
+    },
+    dernieresArrivees: [...ps].sort((a, b) => b.first - a.first).slice(0, 12).map(row),
+    dernieresVisites: [...ps].sort((a, b) => b.last - a.last).slice(0, 12).map(row),
+  };
+}
+
+async function adminStats(request, env) {
+  const d = await request.json().catch(() => null) || {};
+  if (!(await isAdminKey(env, d.key))) return json({ ok: false, erreur: 'cle' }, 403);
+  const now = Date.now();
+  const t = (v, dflt) => { const x = Date.parse(v); return Number.isFinite(x) ? x : dflt; };
+  let to = Math.min(t(d.fin, now), now);
+  let from = t(d.debut, to - 7 * DAY_MS);
+  if (from >= to) from = to - DAY_MS;
+  if (to - from > 366 * DAY_MS) from = to - 366 * DAY_MS;
+  // une table pas encore créée (aucun inscrit, aucun avis) compte pour zéro
+  const all = async (sql) => { try { return (await env.DB.prepare(sql).all()).results || []; } catch { return []; } };
+  const devices = (await all('SELECT data FROM appareils')).map((r) => { try { return JSON.parse(r.data); } catch { return null; } }).filter(Boolean);
+  const signups = await all('SELECT source, cree, desinscrit FROM inscriptions');
+  const ia = Object.fromEntries((await all("SELECT cle, n FROM compteurs WHERE cle LIKE 'ia:____-__-__'")).map((r) => [r.cle.slice(3), r.n]));
+  const reviews = Object.fromEntries((await all('SELECT statut, COUNT(*) AS n FROM avis GROUP BY statut')).map((r) => [r.statut, r.n]));
+  let c = null;
+  try { c = await env.DB.prepare('SELECT COUNT(*) AS total, SUM(CASE WHEN maj >= ?1 THEN 1 ELSE 0 END) AS actifs FROM cloud_comptes').bind(new Date(now - 30 * DAY_MS).toISOString()).first(); } catch { c = null; }
+  const cloud = c ? { total: c.total || 0, actifs30: c.actifs || 0 } : null;
+  return json({ ok: true, stats: computeAdminStats({ devices, signups, ia, reviews, cloud }, from, to, now) });
+}
+
+// ---------------------------------------------------------------------------
 
 export async function onRequest({ request, env, waitUntil }) {
   const path = new URL(request.url).pathname.replace(/\/+$/, '');
@@ -684,6 +821,7 @@ export async function onRequest({ request, env, waitUntil }) {
       case '/api/script': return await script(request, env);
       case '/api/push/vente': return await pushVente(request, env);
       case '/api/push/bilan': return await pushBilan(request, env);
+      case '/api/admin/stats': return await adminStats(request, env);
       default:
         if (path.startsWith('/api/cloud/')) return await cloud(path, request, env);
         if (path.startsWith('/api/avis/')) return await avis(path, request, env, waitUntil);
