@@ -63,17 +63,53 @@ self.addEventListener('fetch', (e) => {
   }
 });
 
-// Notifications (ex. « Nouvelle tendance ») envoyées par le serveur de cngapp.com
+// Rapport du matin, appli fermée : le serveur réveille le téléphone (message sans aucune donnée) ; le rapport
+// est calculé ICI, sur l'appareil, par le module de l'appli (construit par scripts/build-sw.mjs).
+try { importScripts(SCOPE + 'jarvis-rapport.js?v=b4a29e54f87d'); } catch (err) { /* absent (développement) : message du serveur */ }
+
+const LANGS = { GB: 'en', ES: 'es', IT: 'it', DE: 'de' };
+// réglages recopiés par l'appli dans le pont (IndexedDB « cng-jarvis-pont ») : pays, surveillance, rapport
+function bridgeSettings() {
+  return new Promise((resolve) => {
+    let r;
+    try { r = indexedDB.open('cng-jarvis-pont', 1); } catch (err) { resolve(null); return; }
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('kv')) r.result.createObjectStore('kv'); };
+    r.onerror = () => resolve(null);
+    r.onsuccess = () => {
+      const db = r.result;
+      try {
+        const g = db.transaction('kv').objectStore('kv').get('reglages');
+        g.onsuccess = () => { db.close(); resolve(g.result || null); };
+        g.onerror = () => { db.close(); resolve(null); };
+      } catch (err) { db.close(); resolve(null); }
+    };
+  });
+}
+async function morningReport(m) {
+  if (!self.cngRapportFactory) return m;
+  const settings = await bridgeSettings();
+  const pays = settings && settings.pays;
+  self.__CNG_PAYS__ = pays || undefined;
+  self.__CNG_DICT__ = undefined;
+  if (LANGS[pays]) {
+    try { self.__CNG_DICT__ = await (await fetch(SCOPE + 'jarvis-langues/' + LANGS[pays] + '.json')).json(); } catch (err) { /* français */ }
+  }
+  // le module est évalué maintenant, avec le bon pays et la bonne langue
+  return self.cngRapportFactory().morningNotification(settings);
+}
+
+// Notifications (« Nouvelle tendance », bilan du dimanche, ventes, rapport du matin) envoyées par le serveur de cngapp.com
 self.addEventListener('push', (e) => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch { m = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(m.title || 'CNG Vinted', {
-    body: m.body || '',
+  const ready = m.type === 'rapport' ? morningReport(m).catch(() => m) : Promise.resolve(m);
+  e.waitUntil(ready.then((n) => self.registration.showNotification(n.title || m.title || 'CNG Vinted', {
+    body: n.body || '',
     icon: SCOPE + 'icon-192.png',
     badge: SCOPE + 'icon-192.png',
-    tag: m.tag || undefined,
-    data: { url: SCOPE + (m.url || '') },
-  }));
+    tag: n.tag || m.tag || undefined,
+    data: { url: SCOPE + (n.url || m.url || '') },
+  })));
 });
 
 self.addEventListener('notificationclick', (e) => {
