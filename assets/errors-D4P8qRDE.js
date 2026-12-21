@@ -1,0 +1,1 @@
+class n extends Error{}class o extends n{}let a=[800,2500];async function c(t){for(let e=0;;e++)try{return await t()}catch(r){if(!(r instanceof o)||e>=a.length)throw r;await new Promise(s=>setTimeout(s,a[e]))}}export{n as S,o as T,c as w};
