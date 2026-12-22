@@ -143,6 +143,8 @@ export const JARVIS = {
   maxContext: 6000,
   liveModel: 'gemini-3.8-live',
   voice: 'Charon',
+  // voix au choix dans l'appli (essayées avec le modèle temps réel) ; toute autre valeur donne la voix par défaut
+  voices: ['Charon', 'Puck', 'Fenrir', 'Orus', 'Achird', 'Iapetus', 'Umbriel', 'Algenib', 'Kore', 'Aoede', 'Leda', 'Zephyr', 'Sulafat', 'Despina', 'Achernar', 'Vindemiatrix', 'Gacrux', 'Callirrhoe'],
   // anti-abus : par adresse IP et pour tout le site, par jour
   chatPerIp: 300, chatTotal: 5000, voicePerIp: 40, voiceTotal: 600,
   maxBody: 120_000, maxTurns: 60, maxMemory: 30, voiceMinutes: 15,
@@ -340,10 +342,11 @@ export async function jarvisState(request, env) {
 }
 
 /** Configuration de la voix, verrouillée dans le jeton : l'appli ne peut ni changer le modèle, ni les consignes, ni les outils. */
-export function liveSetup(today, mem) {
+export function liveSetup(today, mem, voix) {
+  const voiceName = JARVIS.voices.includes(voix) ? voix : JARVIS.voice;
   return {
     model: `models/${JARVIS.liveModel}`,
-    generationConfig: { responseModalities: ['AUDIO'], temperature: 0.5, speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: JARVIS.voice } } } },
+    generationConfig: { responseModalities: ['AUDIO'], temperature: 0.5, speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } },
     systemInstruction: { parts: [{ text: jarvisSystem(today, true) + memoryBlock(mem) }] },
     tools: JARVIS_TOOLS,
     inputAudioTranscription: {},
@@ -360,7 +363,7 @@ async function jarvisVoice(request, env, fetcher = fetch) {
   if (!(await underLimit(env.DB, `jarvis-voix:${t}`, JARVIS.voiceTotal))) return fail(429, 'quota-global');
   if (!(await underLimit(env.DB, `jarvis-voix:${t}:${await ipKey(request)}`, JARVIS.voicePerIp))) return fail(429, 'quota');
   const now = Date.now();
-  const setup = liveSetup(isDay(d && d.today) ? d.today : t, d && d.memoire);
+  const setup = liveSetup(isDay(d && d.today) ? d.today : t, d && d.memoire, d && d.voix);
   let r;
   try {
     r = await fetcher(`${GEMINI}/v1alpha/auth_tokens`, {
