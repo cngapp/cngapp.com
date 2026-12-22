@@ -151,7 +151,7 @@ const GEMINI = 'https://generativelanguage.googleapis.com';
 const S = (description, extra = {}) => ({ type: 'STRING', description, ...extra });
 const N = (description) => ({ type: 'NUMBER', description });
 const DATE = 'Date au format AAAA-MM-JJ';
-export const JARVIS_SCREENS = ['accueil', 'stock', 'ventes', 'depenses', 'bilan', 'invendus', 'statistiques', 'objectifs', 'previsions', 'tresorerie', 'annonce', 'synchro', 'notifications', 'reglages', 'resume', 'fiscal', 'exports', 'achat', 'vente', 'republier', 'a-valider', 'couts', 'journal', 'veille', 'rapport'];
+export const JARVIS_SCREENS = ['accueil', 'stock', 'ventes', 'depenses', 'bilan', 'invendus', 'statistiques', 'objectifs', 'previsions', 'tresorerie', 'annonce', 'synchro', 'notifications', 'reglages', 'resume', 'fiscal', 'exports', 'achat', 'vente', 'republier', 'a-valider', 'couts', 'journal', 'veille', 'rapport', 'apprentissage'];
 const B = (description) => ({ type: 'BOOLEAN', description });
 const I = (description) => ({ type: 'INTEGER', description });
 const PERIODE = { type: 'OBJECT', properties: { debut: S(DATE), fin: S(DATE) }, required: ['debut', 'fin'] };
@@ -180,6 +180,7 @@ export const JARVIS_TOOLS = [{ functionDeclarations: [
   { name: 'oublier', description: 'Efface de la mémoire les informations qui correspondent au texte donné.',
     parameters: { type: 'OBJECT', properties: { texte: S('Ce qu’il faut oublier') }, required: ['texte'] } },
   { name: 'point_business', description: 'Point complet sur le business, calculé par l’appli : aujourd’hui, 7 derniers jours comparés aux 7 précédents, mois en cours comparé au même nombre de jours du mois dernier, stock, objectifs, et constats classés par priorité (problèmes, opportunités, points forts) avec l’écran où agir. À appeler pour « fais-moi le point », « comment va mon business », « que dois-je améliorer », « bilan général ».' },
+  { name: 'preferences_apprises', description: 'Ce que JARVIS a appris de l’utilisateur (sur son appareil) : catégories préférées, habitudes (heure d’ouverture, meilleur jour de vente, délai de vente), seuils d’alerte, points qu’il ne veut plus surveiller, réglages du rapport du matin et suggestions d’ajustement en attente. À appeler pour « que sais-tu de mes habitudes ? », « qu’as-tu appris ? », « mes préférences ».' },
   { name: 'rapport_du_matin', description: 'Rapport du matin calculé par l’appli : chiffres d’hier (chiffre d’affaires, bénéfice, ventes, dépenses) comparés à la moyenne des 7 jours d’avant, évolution du stock, anomalies, objectifs du mois et 3 recommandations prioritaires. À appeler pour « le rapport du matin », « comment s’est passée hier ? », « quoi de neuf ce matin ? ».' },
   { name: 'alertes_proactives', description: 'Ce que la surveillance de JARVIS a détecté sur les données (stock dormant, marges, baisse du bénéfice, dépenses, objectifs, ventes à perte, annulations, synchro Gmail, sauvegarde) : alertes classées par priorité avec la donnée concernée et l’action recommandée, et missions préparées (nouveau prix raisonné). À appeler pour « qu’as-tu détecté ? », « des alertes ? », « qu’est-ce qui mérite mon attention ? ».' },
   { name: 'achats', description: 'Achats d’une période : nombre, total dépensé, frais, derniers achats, et achats non rentables (articles vendus à perte, articles en stock dont le prix prévu est sous le seuil de rentabilité).', parameters: PERIODE },
@@ -215,6 +216,7 @@ Règles absolues :
 - Pour une demande imprécise, déduis le sens probable ; si un élément indispensable manque (période, montant, nom d’article), pose UNE question courte, puis reprends la demande d’origine avec la réponse.
 - Ne remplis jamais un paramètre d’outil avec une valeur de remplacement (« article non précisé », « inconnu », « article ») : pose la question d’abord. Exemple : « Ajoute un achat de 25 euros » → « Quel article as-tu acheté ? ».
 - Aucune donnée n’est modifiée sans confirmation : pour toute action (achat, dépense, vente, modification d’article, objectif, export), appelle l’outil « preparer_… », puis dis que la confirmation est affichée à l’écran. Ne dis jamais « c’est enregistré » avant le message de confirmation de l’appli. Ajouter un article au stock = enregistrer son achat.
+- Pour « qu’as-tu appris ? » ou « mes préférences », appelle preferences_apprises ; tu ne modifies aucune préférence toi-même (écran apprentissage).
 - Pour « le rapport du matin », « comment s’est passée hier ? » ou « quoi de neuf ce matin ? », appelle rapport_du_matin et commence par sa phrase d’ouverture.
 - Pour « qu’as-tu détecté ? », « des alertes ? », « qu’est-ce qui mérite mon attention ? », appelle alertes_proactives (surveillance de l’appli) ; une mission de prix se prépare avec preparer_modification_article, jamais sans confirmation.
 - Pour un point général (« fais-moi le point », « comment ça va », « que dois-je améliorer »), appelle TOUJOURS point_business, même si <chiffres_du_jour> semble suffire : présente la situation, les problèmes par priorité et au plus 3 actions concrètes, puis propose d’en lancer une. Ne cite que les constats donnés par l’outil.
@@ -488,7 +490,7 @@ async function abonner(request, env) {
   }
   // rapport du matin : heure choisie (0-23) dans le fuseau du téléphone
   const rp = d.rapport && typeof d.rapport === 'object' ? d.rapport : null;
-  if (rp && Number.isInteger(rp.heure) && rp.heure >= 0 && rp.heure <= 23 && validTz(rp.tz)) row.rapport = { heure: rp.heure, tz: rp.tz };
+  if (rp && Number.isInteger(rp.heure) && rp.heure >= 0 && rp.heure <= 23 && validTz(rp.tz)) row.rapport = { heure: rp.heure, tz: rp.tz, jours: rp.jours === 'semaine' ? 'semaine' : 'tous' };
   else if (old && old.rapport) row.rapport = old.rapport;
   if (!topics.ventes && row.jetonHash) { await env.CNG.delete(`jeton:${row.jetonHash}`); row.jetonHash = null; }
   if (!TOPICS.some((t) => topics[t])) { await env.CNG.delete(key); return json({ ok: true, topics }); }
@@ -534,8 +536,8 @@ export function validTz(tz) {
 }
 /** Date (AAAA-MM-JJ) et heure (0-23) locales d'un fuseau. */
 export function localParts(now, tz) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(now).map((x) => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) % 24 };
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(now).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) % 24, weekend: p.weekday === 'Sat' || p.weekday === 'Sun' };
 }
 
 const BILAN = { title: '📊 Ton bilan de la semaine', body: 'Ventes, bénéfice, articles qui dorment : jette un œil avant d’attaquer la semaine.', url: '#/bilan' };
@@ -555,7 +557,7 @@ export async function scheduledPush(env, now = new Date()) {
     if (sub.topics.rapport) {
       const conf = sub.rapport || { heure: 7, tz: 'Europe/Paris' };
       const lp = localParts(now, conf.tz);
-      if (lp.hour === conf.heure) { out.push({ type: 'rapport', title: 'Rapport du matin', body: 'Ton rapport du matin est prêt.', url: '#/rapport', tag: `rapport-${lp.date}` }); rapport++; }
+      if (lp.hour === conf.heure && !(conf.jours === 'semaine' && lp.weekend)) { out.push({ type: 'rapport', title: 'Rapport du matin', body: 'Ton rapport du matin est prêt.', url: '#/rapport', tag: `rapport-${lp.date}` }); rapport++; }
     }
     return out;
   });
