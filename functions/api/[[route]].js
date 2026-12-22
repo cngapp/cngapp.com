@@ -143,8 +143,8 @@ export const JARVIS = {
   maxContext: 6000,
   liveModel: 'gemini-3.8-live',
   voice: 'Charon',
-  // voix au choix dans l'appli (essayées avec le modèle temps réel) ; toute autre valeur donne la voix par défaut
-  voices: ['Charon', 'Puck', 'Fenrir', 'Orus', 'Achird', 'Iapetus', 'Umbriel', 'Algenib', 'Kore', 'Aoede', 'Leda', 'Zephyr', 'Sulafat', 'Despina', 'Achernar', 'Vindemiatrix', 'Gacrux', 'Callirrhoe'],
+  // voix au choix dans l'appli (essayées avec le modèle temps réel le 22/12/2026, même liste que src/lib/jarvis/voicePrefs.ts) ; toute autre valeur donne la voix par défaut
+  voices: ['Charon', 'Puck', 'Fenrir', 'Orus', 'Achird', 'Algenib', 'Kore', 'Aoede', 'Leda', 'Zephyr', 'Sulafat', 'Vindemiatrix'],
   // anti-abus : par adresse IP et pour tout le site, par jour
   chatPerIp: 300, chatTotal: 5000, voicePerIp: 40, voiceTotal: 600,
   maxBody: 120_000, maxTurns: 60, maxMemory: 30, voiceMinutes: 15,
