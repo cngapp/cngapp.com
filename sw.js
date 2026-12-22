@@ -65,7 +65,7 @@ self.addEventListener('fetch', (e) => {
 
 // Rapport du matin, appli fermée : le serveur réveille le téléphone (message sans aucune donnée) ; le rapport
 // est calculé ICI, sur l'appareil, par le module de l'appli (construit par scripts/build-sw.mjs).
-try { importScripts(SCOPE + 'jarvis-rapport.js?v=b4a29e54f87d'); } catch (err) { /* absent (développement) : message du serveur */ }
+try { importScripts(SCOPE + 'jarvis-rapport.js?v=c63d7be7386c'); } catch (err) { /* absent (développement) : message du serveur */ }
 
 const LANGS = { GB: 'en', ES: 'es', IT: 'it', DE: 'de' };
 // réglages recopiés par l'appli dans le pont (IndexedDB « cng-jarvis-pont ») : pays, surveillance, rapport
