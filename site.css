@@ -58,3 +58,8 @@ h3 { font-size: 19px; margin: 24px 0 8px; }
 .join #ts { margin: 4px 0 10px; min-height: 65px; }
 .join button { border: 0; font: inherit; font-weight: 800; cursor: pointer; } .join button:disabled { opacity: .6; }
 .join output { display: block; margin: 10px 0; font-weight: 600; }
+
+/* Sommaire des guides */
+.toc { margin: 16px 0 24px; } .toc ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.toc a { display: block; padding: 7px 0; font-size: 16px; line-height: 1.35; text-decoration: none; }
+h2[id] { scroll-margin-top: 16px; }
