@@ -63,3 +63,11 @@ h3 { font-size: 19px; margin: 24px 0 8px; }
 .toc { margin: 16px 0 24px; } .toc ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .toc a { display: block; padding: 7px 0; font-size: 16px; line-height: 1.35; text-decoration: none; }
 h2[id] { scroll-margin-top: 16px; }
+
+/* « Aucun robot sur ton compte » */
+.safe { border-color: rgba(var(--grgb), .35); } .safe h2 { margin-top: 0; }
+.checks { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.checks li { position: relative; padding-left: 34px; font-weight: 700; }
+.checks li::before { position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+.checks .no::before { content: '✕'; background: rgba(255, 107, 107, .16); color: var(--r); }
+.checks .yes::before { content: '✓'; background: rgba(var(--grgb), .18); color: var(--g); }
