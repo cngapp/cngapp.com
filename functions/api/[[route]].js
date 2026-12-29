@@ -624,7 +624,26 @@ const MAX_PHOTO_B64 = 1_900_000;
  * enregistrée. Première fois : vérifiée auprès de l'ancien script Google (qui connaît le code), puis seule
  * son empreinte est gardée ici.
  */
-export async function isAdminKey(env, key, fetcher = fetch) {
+/** Essais de clé admin ratés autorisés par jour et par connexion (contre les essais en série). */
+export const ADMIN_MAX_FAILS = 20;
+
+/**
+ * Clé admin valide ? La clé = SHA-256 de « cng-stats: » + code, calculée sur l'appareil ; le serveur n'en garde
+ * qu'une empreinte (table reglages). Avec la requête, les essais ratés sont comptés : au-delà de
+ * ADMIN_MAX_FAILS par jour depuis la même connexion, tout est refusé jusqu'au lendemain.
+ */
+export async function isAdminKey(env, key, request = null, fetcher = fetch) {
+  const fails = request ? `adminko:${day()}:${await ipKey(request)}` : null;
+  if (fails) {
+    const row = await env.DB.prepare('SELECT n FROM compteurs WHERE cle = ?1 AND expire > ?2').bind(fails, Date.now()).first();
+    if (row && row.n >= ADMIN_MAX_FAILS) return false;
+  }
+  const ok = await checkAdminKey(env, key, fetcher);
+  if (!ok && fails) await underLimit(env.DB, fails, ADMIN_MAX_FAILS + 1);
+  return ok;
+}
+
+async function checkAdminKey(env, key, fetcher) {
   if (typeof key !== 'string' || !/^[a-f0-9]{64}$/.test(key)) return false;
   const h = await sha256hex(`cng-admin:${key}`);
   const row = await env.DB.prepare("SELECT valeur FROM reglages WHERE cle = 'admin'").first();
@@ -635,6 +654,23 @@ export async function isAdminKey(env, key, fetcher = fetch) {
   if (!j || j.ok !== true) return false;
   await env.DB.prepare("INSERT OR IGNORE INTO reglages (cle, valeur) VALUES ('admin', ?1)").bind(h).run();
   return true;
+}
+
+/**
+ * Vérifier ou changer le code admin. L'appli envoie seulement des clés (empreintes calculées sur l'appareil) :
+ * le code lui-même ne quitte jamais l'appareil. Le nouveau code est contrôlé sur l'appareil (12 caractères minimum).
+ */
+async function adminAccess(path, request, env) {
+  const d = await request.json().catch(() => null) || {};
+  const ok = await isAdminKey(env, d.key, request);
+  if (path === '/api/admin/verifier') return json({ ok });
+  if (path === '/api/admin/changer-code') {
+    if (!ok) return json({ ok: false, erreur: 'cle' }, 403);
+    if (typeof d.nouvelle !== 'string' || !/^[a-f0-9]{64}$/.test(d.nouvelle) || d.nouvelle === d.key) return fail(400, 'code');
+    await env.DB.prepare("INSERT INTO reglages (cle, valeur) VALUES ('admin', ?1) ON CONFLICT(cle) DO UPDATE SET valeur = ?1").bind(await sha256hex(`cng-admin:${d.nouvelle}`)).run();
+    return json({ ok: true });
+  }
+  return fail(404, 'inconnu');
 }
 
 async function listTrends(env) {
@@ -747,7 +783,7 @@ async function script(request, env) {
       return json(p ? { ok: true, mime: p.mime, data: p.data } : { ok: false });
     }
     if (action === 'presence') {
-      if (!(await isAdminKey(env, url.searchParams.get('key')))) return json({ ok: false, erreur: 'cle' });
+      if (!(await isAdminKey(env, url.searchParams.get('key'), request))) return json({ ok: false, erreur: 'cle' });
       // efface les détails d'appareil enregistrés avant (modèle, système, écran, Google)
       await env.DB.prepare("UPDATE appareils SET data = json_remove(data, '$.device', '$.google') WHERE json_extract(data, '$.device') IS NOT NULL OR json_extract(data, '$.google') IS NOT NULL").run().catch(() => null);
       const { results } = await env.DB.prepare('SELECT data FROM appareils ORDER BY last DESC LIMIT 500').all();
@@ -759,7 +795,7 @@ async function script(request, env) {
   if (!d || typeof d !== 'object') return json({ ok: false, erreur: 'refusé' });
   if (d.app === 'cng-presence') return json(await presence(env, d));
   if (d.app === 'cng-tendances') {
-    if (!(await isAdminKey(env, d.key))) return json({ ok: false, erreur: 'cle' });
+    if (!(await isAdminKey(env, d.key, request))) return json({ ok: false, erreur: 'cle' });
     if (d.op === 'delete') return json(await deleteTrend(env, d.id));
     if (d.op === 'save' && d.item) return json(await saveTrend(env, d));
     return json({ ok: false });
@@ -773,7 +809,7 @@ async function script(request, env) {
 // L'appareil dérive de son code : un identifiant de compte, un secret d'accès, et la clé de chiffrement
 // (qui ne quitte jamais l'appareil). Le serveur ne garde que des morceaux chiffrés + l'empreinte du secret.
 
-export const CLOUD = { maxParts: 40, partChars: 1_400_000, maxPhotoChars: 1_900_000, maxPhotosChars: 150_000_000 };
+export const CLOUD = { newPerDay: 10, maxParts: 40, partChars: 1_400_000, maxPhotoChars: 1_900_000, maxPhotosChars: 150_000_000 };
 const HEX64 = /^[a-f0-9]{64}$/;
 
 async function cloudAccount(env, d) {
@@ -797,6 +833,8 @@ async function cloud(path, request, env) {
     return json({ ok: true, existe: true, version: row.version, maj: row.maj, photos: results.map((r) => r.pid) });
   }
   if (op === 'envoyer') {
+    // nouveau compte de sauvegarde : 10 par jour et par connexion au plus
+    if (!row && !(await underLimit(env.DB, `cloudnew:${day()}:${await sha256hex(ip)}`, CLOUD.newPerDay))) return fail(429, 'quota');
     const parts = Array.isArray(d.parts) ? d.parts : null;
     if (!parts || !parts.length || parts.length > CLOUD.maxParts || parts.some((x) => typeof x !== 'string' || x.length > CLOUD.partChars)) return fail(400, 'donnees');
     const current = row ? row.version : 0;
@@ -866,6 +904,21 @@ export async function publishedReviews(env) {
   return results;
 }
 
+/** Inscriptions et avis : plafond par jour (tout le site) et seuil d'alerte par heure. */
+export const SIGNUP_ALERT = { perHour: 20, perDay: 300 };
+
+/**
+ * Compte une arrivée de l'heure ; au-delà du seuil, prévient l'admin par e-mail une seule fois par heure.
+ * Renvoie la promesse d'envoi (ou null).
+ */
+async function spikeAlert(env, kind, perHour, title, message) {
+  const h = new Date().toISOString().slice(0, 13);
+  if (await underLimit(env.DB, `${kind}h:${h}`, perHour)) return null;
+  if (!(await underLimit(env.DB, `${kind}h-alerte:${h}`, 1)) || !env.APPS_SCRIPT_URL) return null;
+  return fetch(env.APPS_SCRIPT_URL, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+    body: JSON.stringify({ app: 'cng-vinted', relais: env.RELAIS || '', title, message: message.replace('{n}', String(perHour)), contact: '' }) }).catch(() => null);
+}
+
 async function avis(path, request, env, waitUntil) {
   const d = await request.json().catch(() => null) || {};
   const op = path.slice('/api/avis/'.length);
@@ -875,6 +928,9 @@ async function avis(path, request, env, waitUntil) {
     const r = cleanReview(d);
     if (!r) return fail(400, 'avis');
     if (!(await underLimit(env.DB, `avisu:${day()}:${await sha256hex(ip)}`, 3))) return fail(429, 'quota');
+    if (!(await underLimit(env.DB, `avisu:${day()}`, SIGNUP_ALERT.perDay))) return fail(429, 'quota-global');
+    const spike = await spikeAlert(env, 'avisu', SIGNUP_ALERT.perHour, 'Pic anormal d’avis', 'Plus de {n} avis déposés en une heure. Vérifie les avis à relire (Admin → Avis) : rien n’est publié sans toi.');
+    if (spike) { if (waitUntil) waitUntil(spike); else await spike; }
     await env.DB.prepare("INSERT INTO avis (id, note, texte, nom, cree, statut) VALUES (?1, ?2, ?3, ?4, ?5, 'attente')").bind(crypto.randomUUID(), r.note, r.texte, r.nom, new Date().toISOString()).run();
     // prévient l'admin par e-mail (script Google, même relais que les avis des testeurs)
     if (env.APPS_SCRIPT_URL) {
@@ -885,7 +941,7 @@ async function avis(path, request, env, waitUntil) {
     return json({ ok: true });
   }
   if (op === 'publics') return json({ ok: true, avis: await publishedReviews(env) });
-  if (!(await isAdminKey(env, d.key))) return json({ ok: false, erreur: 'cle' }, 403);
+  if (!(await isAdminKey(env, d.key, request))) return json({ ok: false, erreur: 'cle' }, 403);
   if (op === 'attente') {
     const { results } = await env.DB.prepare("SELECT id, note, texte, nom, cree, statut FROM avis WHERE statut != 'supprime' ORDER BY cree DESC LIMIT 200").all();
     return json({ ok: true, avis: results });
@@ -944,6 +1000,10 @@ async function inscription(path, request, env, waitUntil) {
     const r = cleanSignup(d);
     if (!r) return fail(400, 'inscription');
     if (!(await underLimit(env.DB, `inscr:${day()}:${await sha256hex(ip)}`, 5))) return fail(429, 'quota');
+    // plafond global contre les inscriptions en masse, et alerte à l'admin en cas de pic
+    if (!(await underLimit(env.DB, `inscr:${day()}`, SIGNUP_ALERT.perDay))) return fail(429, 'quota-global');
+    const spike = await spikeAlert(env, 'inscr', SIGNUP_ALERT.perHour, 'Pic anormal d’inscriptions', 'Plus de {n} inscriptions sur la liste en une heure. Vérifie la liste (Admin → Inscrits) : si ce sont des robots, préviens-moi.');
+    if (spike) { if (waitUntil) waitUntil(spike); else await spike; }
     const now = new Date().toISOString();
     const jeton = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
     const old = await env.DB.prepare('SELECT desinscrit FROM inscriptions WHERE email = ?1').bind(r.email).first();
@@ -957,7 +1017,7 @@ async function inscription(path, request, env, waitUntil) {
     }
     return json({ ok: true });
   }
-  if (!(await isAdminKey(env, d.key))) return json({ ok: false, erreur: 'cle' }, 403);
+  if (!(await isAdminKey(env, d.key, request))) return json({ ok: false, erreur: 'cle' }, 403);
   if (op === 'liste') {
     const { results } = await env.DB.prepare('SELECT email, prenom, pays, source, cree, jeton, desinscrit FROM inscriptions ORDER BY cree DESC LIMIT 5000').all();
     return json({ ok: true, inscrits: results.map(({ jeton, ...x }) => ({ ...x, lien: unsubscribeLink(jeton) })) });
@@ -1082,7 +1142,7 @@ export function computeAdminStats(data, from, to, now = Date.now()) {
 
 async function adminStats(request, env) {
   const d = await request.json().catch(() => null) || {};
-  if (!(await isAdminKey(env, d.key))) return json({ ok: false, erreur: 'cle' }, 403);
+  if (!(await isAdminKey(env, d.key, request))) return json({ ok: false, erreur: 'cle' }, 403);
   const now = Date.now();
   const t = (v, dflt) => { const x = Date.parse(v); return Number.isFinite(x) ? x : dflt; };
   let to = Math.min(t(d.fin, now), now);
@@ -1131,6 +1191,7 @@ export async function onRequest({ request, env, waitUntil }) {
       case '/api/jarvis/voix': return await jarvisVoice(request, env);
       default:
         if (path.startsWith('/api/cloud/')) return await cloud(path, request, env);
+        if (path === '/api/admin/verifier' || path === '/api/admin/changer-code') return await adminAccess(path, request, env);
         if (path.startsWith('/api/avis/')) return await avis(path, request, env, waitUntil);
         if (path.startsWith('/api/inscription/')) return await inscription(path, request, env, waitUntil);
         return fail(404, 'inconnu');
