@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Calculateur de bénéfice Vinted gratuit</title>
 <meta name="description" content="Calcule le bénéfice et la marge d’une vente Vinted : prix de vente, prix d’achat, emballage et Boost. Gratuit, sans inscription, résultat immédiat.">
 <link rel="canonical" href="https://cngapp.com/calculateur-benefice-vinted/">
@@ -20,39 +20,52 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="stylesheet" href="/site.css">
+<link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=4908d63196">
+<script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://cngapp.com/#org","name":"CNG Vinted","url":"https://cngapp.com/","logo":"https://cngapp.com/icon-512.png","sameAs":["https://www.instagram.com/cngvinted/"]},{"@type":"WebApplication","name":"Calculateur de bénéfice Vinted","url":"https://cngapp.com/calculateur-benefice-vinted/","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://cngapp.com/#org"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CNG Vinted","item":"https://cngapp.com/decouvrir/"},{"@type":"ListItem","position":2,"name":"Calculateur de bénéfice","item":"https://cngapp.com/calculateur-benefice-vinted/"}]}]}</script>
 </head>
 <body>
-<header class="top"><a class="brand" href="/decouvrir/"><svg viewBox="-4 -4 328 88" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M88 4 H40 A36 36 0 0 0 40 76 H88"/><path d="M124 76 V4 L196 76 V4"/><path d="M316 4 H268 A36 36 0 0 0 268 76 H298 A18 18 0 0 0 316 58 V40"/><path d="M316 40 H276" stroke="#20D99A"/></svg><span>CNG Vinted</span></a>
-<nav><a href="/calculateur-benefice-vinted/">Calculateur</a><a href="/guides/">Guides</a><a href="/avis/">Avis</a><a class="cta-sm" href="/">Ouvrir l’appli</a></nav></header>
-<main>
-<h1>Calculateur de bénéfice Vinted</h1>
-<p class="lead">Entre le prix de vente et ce que l’article t’a coûté : le bénéfice et la marge s’affichent tout de suite.</p>
-<form class="card calc" id="calc" onsubmit="return false">
-<label>Prix de vente sur Vinted (€)<input inputmode="decimal" id="vente" placeholder="25" autocomplete="off"></label>
-<label>Prix d’achat de l’article (€)<input inputmode="decimal" id="achat" placeholder="8" autocomplete="off"></label>
-<label>Emballage (€)<input inputmode="decimal" id="emb" placeholder="0,50" autocomplete="off"></label>
-<label>Boost, vitrine et autres frais (€)<input inputmode="decimal" id="autres" placeholder="0" autocomplete="off"></label>
-<output id="res" aria-live="polite"><span class="mut">Entre au moins le prix de vente.</span></output></form>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top"><div class="in">
+<a class="brand" href="/decouvrir/" aria-label="CNG Vinted, présentation"><svg viewBox="-4 -4 328 88" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M88 4 H40 A36 36 0 0 0 40 76 H88"/><path d="M124 76 V4 L196 76 V4"/><path d="M316 4 H268 A36 36 0 0 0 268 76 H298 A18 18 0 0 0 316 58 V40"/><path d="M316 40 H276" stroke="#20D99A"/></svg><span>CNG Vinted</span></a>
+<nav class="nav-desk" aria-label="Navigation principale"><a href="/decouvrir/#fonctionnalites">Fonctionnalités</a><a href="/calculateur-benefice-vinted/" aria-current="page">Calculateur</a><a href="/guides/">Guides</a><a href="/avis/">Avis</a><a class="btn sm" href="/">Ouvrir l’appli</a></nav>
+<details class="menu"><summary aria-label="Ouvrir le menu"><span></span></summary><nav aria-label="Menu"><a href="/decouvrir/#fonctionnalites">Fonctionnalités</a><a href="/calculateur-benefice-vinted/" aria-current="page">Calculateur</a><a href="/guides/">Guides</a><a href="/avis/">Avis</a><a href="/rejoindre/">Rejoindre les testeurs</a><a href="/confidentialite.html">Confidentialité</a><a class="btn" href="/">Ouvrir l’appli</a></nav></details>
+</div></header>
+<main id="contenu">
+<section class="page-hero"><div class="wrap"><nav aria-label="Fil d’Ariane"><ol class="crumbs"><li><a href="/decouvrir/">CNG Vinted</a></li><li aria-current="page">Calculateur de bénéfice</li></ol></nav><h1>Calculateur de bénéfice Vinted</h1><p class="lead">Entre le prix de vente et ce que l’article t’a coûté : le bénéfice, la marge et la rentabilité s’affichent tout de suite.</p></div></section>
+<div class="wrap"><div class="calc-page"><div class="sim">
+<form class="card" id="calc" data-calc novalidate>
+<label class="field"><span>Prix de vente sur Vinted</span><span class="money"><input name="vente" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="25"></span></label>
+<label class="field"><span>Prix d’achat de l’article</span><span class="money"><input name="achat" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="8"></span></label>
+<label class="field"><span>Emballage</span><span class="money"><input name="emb" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0,50"></span></label>
+<label class="field"><span>Boost, vitrine et autres frais</span><span class="money"><input name="autres" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0"></span></label>
+<button class="btn" type="submit">Calculer mon bénéfice</button>
+</form>
+<div class="results" data-results="calc" aria-live="polite">
+<div class="res-main"><span class="kpi-label">Bénéfice net estimé</span><span class="val pos" data-out="benef" data-for="calc">0,00 €</span><span class="mut" data-out="hint" data-for="calc">Entre au moins le prix de vente.</span><div class="bar" aria-hidden="true"><i data-out="bar" data-for="calc" style="width:0%"></i></div></div>
+<div class="res-grid">
+<div class="res"><span class="kpi-label">Chiffre d’affaires</span><b data-out="ca" data-for="calc">0,00 €</b></div>
+<div class="res"><span class="kpi-label">Coût total</span><b data-out="cout" data-for="calc">0,00 €</b></div>
+<div class="res"><span class="kpi-label">Marge</span><b data-out="marge" data-for="calc">—</b></div>
+<div class="res"><span class="kpi-label">Rentabilité de l’achat</span><b data-out="roi" data-for="calc">—</b></div>
+</div></div>
+</div>
+<div class="prose">
 <section><h2>Comment le calcul est fait</h2>
-<p><b>Bénéfice = prix de vente − prix d’achat − emballage − autres frais.</b> La marge est le bénéfice divisé par le prix de vente.</p>
+<p><b>Bénéfice = prix de vente − prix d’achat − emballage − autres frais.</b> La marge est le bénéfice divisé par le prix de vente. La rentabilité de l’achat est le bénéfice divisé par le prix d’achat.</p>
 <p>En France, un vendeur particulier ne paie pas de commission sur ses ventes Vinted : les frais de protection et de livraison sont payés par l’acheteur, et le bordereau d’envoi est prépayé. Les options de visibilité (Boost, dressing en vitrine) sont payantes pour le vendeur, mais facultatives. Les montants peuvent changer : vérifie la <a href="https://www.vinted.fr/pricelist" rel="nofollow">grille tarifaire de Vinted</a>.</p></section>
 <aside class="card app"><p><b>Fais-le automatiquement avec CNG Vinted.</b> L’appli enregistre tes ventes depuis tes e-mails Vinted et calcule le bénéfice de chaque article. Gratuit, iPhone et Android.</p><p><a class="cta" href="/decouvrir/">Voir l’appli de compta Vinted gratuite</a></p></aside>
 <aside><h2>À lire aussi</h2><ul class="related"><li><a href="/guides/calculer-benefice-vinted/">Calculer son vrai bénéfice sur Vinted</a></li><li><a href="/guides/prix-revente-vinted/">Fixer le bon prix de revente sur Vinted</a></li><li><a href="/guides/rentabiliser-lot-vinted/">Acheter un lot : le coût de chaque article</a></li></ul></aside>
+</div></div></div>
 </main>
-<footer><div class="wrap">
-<p><a href="/decouvrir/">Présentation</a> · <a href="/calculateur-benefice-vinted/">Calculateur de bénéfice</a> · <a href="/guides/">Guides</a> · <a href="/avis/">Avis</a> · <a href="/rejoindre/">Rejoindre les testeurs</a> · <a href="/confidentialite.html">Confidentialité</a> · <a href="/conditions.html">Conditions d’utilisation</a> · <a href="https://www.instagram.com/cngvinted/" rel="me">Instagram</a></p>
-<p class="mut">CNG Vinted est un outil indépendant, sans lien avec Vinted. Mis à jour le 25 décembre 2026.</p>
-</div></footer>
-<script>
-(function(){var f=function(id){var v=(document.getElementById(id).value||'').replace(/\s/g,'').replace(',','.');var n=parseFloat(v);return isFinite(n)?n:0};
-var eur=function(n){return n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'})};
-function run(){var v=f('vente'),a=f('achat'),e=f('emb'),o=f('autres'),out=document.getElementById('res');
-if(!v){out.innerHTML='<span class="mut">Entre au moins le prix de vente.</span>';return}
-var b=v-a-e-o,m=b/v*100,roi=a>0?b/a*100:null;
-out.innerHTML='<span class="big '+(b>=0?'g':'r')+'">'+(b>=0?'+':'')+eur(b)+'</span><span>Marge : '+m.toFixed(0)+' %'+(roi===null?'':' · Rentabilité de l’achat : '+roi.toFixed(0)+' %')+'</span>'}
-document.getElementById('calc').addEventListener('input',run);run()})();
-</script>
+<footer class="foot"><div class="in">
+<div class="about"><a class="brand" href="/decouvrir/"><svg viewBox="-4 -4 328 88" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M88 4 H40 A36 36 0 0 0 40 76 H88"/><path d="M124 76 V4 L196 76 V4"/><path d="M316 4 H268 A36 36 0 0 0 268 76 H298 A18 18 0 0 0 316 58 V40"/><path d="M316 40 H276" stroke="#20D99A"/></svg><span>CNG Vinted</span></a><p>L’appli gratuite des vendeurs Vinted : ventes, stock, dépenses et vrai bénéfice au même endroit.</p></div>
+<nav aria-label="Produit"><h2>Produit</h2><ul><li><a href="/decouvrir/">Présentation</a></li><li><a href="/">Ouvrir l’appli</a></li><li><a href="/calculateur-benefice-vinted/">Calculateur de bénéfice</a></li><li><a href="/avis/">Avis</a></li><li><a href="/rejoindre/">Rejoindre les testeurs</a></li></ul></nav>
+<nav aria-label="Guides"><h2>Guides</h2><ul><li><a href="/guides/calculer-benefice-vinted/">Calculer son bénéfice</a></li><li><a href="/guides/prix-revente-vinted/">Fixer son prix de revente</a></li><li><a href="/guides/rentabiliser-lot-vinted/">Rentabiliser un lot</a></li><li><a href="/guides/vinted-impots-dac7/">Vinted et impôts</a></li><li><a href="/guides/suivre-ventes-vinted-sans-tableur/">Suivre ses ventes</a></li><li><a href="/guides/imprimer-bordereaux-vinted/">Imprimer ses bordereaux</a></li></ul></nav>
+<nav aria-label="Informations"><h2>Informations</h2><ul><li><a href="/confidentialite.html">Confidentialité</a></li><li><a href="/conditions.html">Conditions d’utilisation</a></li><li><a href="https://www.instagram.com/cngvinted/" rel="me">Instagram @cngvinted</a></li></ul></nav>
+</div><p class="legalline">CNG Vinted est un outil indépendant, sans lien avec Vinted. Mis à jour le 31 décembre 2026.</p></footer>
+<script src="/site.js?v=6c77ff720d" defer></script>
+
 </body>
 </html>
