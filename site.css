@@ -608,3 +608,4 @@ html:not(.js) .car-ctrl { display: none; }
 @media (min-width: 960px) { .f1 { bottom: 1.5%; } }
 .tip-open .float { opacity: .12; }
 .hero-x .hot:hover, .hero-x .hot.on { transform: none; }
+@media (max-width: 959px) { .f1 small { display: none; } .f1 { padding: 10px 12px; } .spark { height: 30px; } }
