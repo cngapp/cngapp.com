@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=97f52b0ae6">
+<link rel="stylesheet" href="/site.css?v=0afb938c67">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://cngapp.com/#org","name":"CNGAPP","url":"https://cngapp.com/","logo":"https://cngapp.com/icon-512.png","sameAs":["https://www.instagram.com/cngvinted/"]},{"@type":"SoftwareApplication","name":"CNGAPP Vinted","alternateName":"CNG Vinted","url":"https://cngapp.com/","applicationCategory":"FinanceApplication","operatingSystem":"iOS, Android, Web","inLanguage":"fr","description":"Application gratuite pour savoir combien on gagne vraiment sur Vinted : ventes, achats, stock, dépenses, bénéfice, bilan et exports.","image":"https://cngapp.com/icon-512.png","screenshot":["https://cngapp.com/img/demo-accueil.webp","https://cngapp.com/img/demo-rentables.webp","https://cngapp.com/img/demo-stock.webp"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://cngapp.com/#org"}},{"@type":"VideoObject","name":"CNGAPP Vinted : de l’achat au bilan","description":"Parcours réel dans l’appli, en mode exemple (données fictives) : un achat, sa vente, le bénéfice calculé, le stock et le bilan mis à jour.","thumbnailUrl":"https://cngapp.com/img/parcours-poster.webp","contentUrl":"https://cngapp.com/img/parcours-cngapp.mp4","uploadDate":"2026-12-31","duration":"PT32S","inLanguage":"fr"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"CNGAPP Vinted est-il gratuit ?","acceptedAnswer":{"@type":"Answer","text":"Oui. L’appli est gratuite aujourd’hui, sans abonnement et sans publicité."}},{"@type":"Question","name":"Faut-il passer par l’App Store ou le Play Store ?","acceptedAnswer":{"@type":"Answer","text":"Non. C’est une appli web : tu l’ouvres dans ton navigateur puis tu l’ajoutes à l’écran d’accueil. Elle fonctionne ensuite comme une appli, même sans réseau."}},{"@type":"Question","name":"Où sont stockées mes données ?","acceptedAnswer":{"@type":"Answer","text":"Sur ton téléphone. Si tu actives la sauvegarde et synchro, elles sont chiffrées sur ton téléphone avant d’être envoyées : personne d’autre que toi ne peut les lire. Tu peux aussi sauvegarder dans un fichier ou sur ton Google Drive."}},{"@type":"Question","name":"L’appli me demande-t-elle mon mot de passe Vinted ?","acceptedAnswer":{"@type":"Answer","text":"Jamais. La synchronisation lit les e-mails que Vinted t’envoie, avec un accès Gmail en lecture seule que tu peux retirer à tout moment."}},{"@type":"Question","name":"Est-ce que ça marche sans Gmail ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Tu peux saisir tes ventes et tes achats à la main ; la synchronisation Gmail évite seulement de les taper."}},{"@type":"Question","name":"L’IA de JARVIS lit-elle mes e-mails ?","acceptedAnswer":{"@type":"Answer","text":"Non. Si ta boîte Gmail est reliée, l’IA de JARVIS est désactivée et l’assistant classique répond à sa place, avec des calculs faits sur ton téléphone. Sans boîte Gmail reliée, et seulement si tu l’actives, JARVIS envoie à Gemini (Google) ta question, les chiffres calculés pour y répondre et ce que tu lui as demandé de retenir."}},{"@type":"Question","name":"CNGAPP Vinted et « CNG Vinted », c’est la même appli ?","acceptedAnswer":{"@type":"Answer","text":"Oui. CNGAPP est la marque ; l’appli s’affiche encore sous le nom « CNG Vinted » sur ton téléphone et sur l’écran de connexion Google."}},{"@type":"Question","name":"CNGAPP est-il lié à Vinted ?","acceptedAnswer":{"@type":"Answer","text":"Non. C’est un outil indépendant, créé par un vendeur pour les vendeurs."}}]}]}</script>
 </head>
@@ -33,24 +33,56 @@
 <details class="menu"><summary aria-label="Ouvrir le menu"><span></span></summary><nav aria-label="Menu"><a href="/decouvrir/#fonctionnalites">Fonctionnalités</a><a href="/calculateur-benefice-vinted/">Calculateur</a><a href="/guides/">Guides</a><a href="/avis/">Avis</a><a href="/rejoindre/" data-ev="click_testers">Rejoindre les testeurs</a><a href="/confidentialite.html">Confidentialité</a><a class="btn" href="/" data-ev="click_install">Utiliser CNGAPP gratuitement</a></nav></details>
 </div></header>
 <main id="contenu">
-<section class="hero"><div class="wrap in">
-<div data-reveal>
+<section class="hero hero-x" data-hero>
+<div class="hero-light" aria-hidden="true"></div>
+<svg class="ribbons" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<defs><linearGradient id="rb1" x1="0" x2="1"><stop offset="0" stop-color="#20D99A" stop-opacity="0"/><stop offset=".45" stop-color="#36F5AE" stop-opacity=".9"/><stop offset="1" stop-color="#20D99A" stop-opacity="0"/></linearGradient></defs>
+<path class="rb rb-a" d="M-80 760 C 260 640, 420 300, 760 330 S 1180 640, 1520 180"/>
+<path class="rb rb-b" d="M-60 820 C 300 720, 520 420, 840 450 S 1240 700, 1500 300"/>
+<path class="rb rb-c" d="M-100 610 C 220 560, 480 180, 820 210 S 1260 520, 1540 60"/>
+</svg>
+<div class="wrap in">
+<div class="hero-copy">
+<div class="hero-logo"><svg viewBox="-4 -4 328 88" height="30" class="logo-draw" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M88 4 H40 A36 36 0 0 0 40 76 H88"/><path d="M124 76 V4 L196 76 V4"/><path d="M316 4 H268 A36 36 0 0 0 268 76 H298 A18 18 0 0 0 316 58 V40"/><path d="M316 40 H276" stroke="#20D99A"/></svg><span>CNGAPP</span></div>
 <p class="eyebrow">CNGAPP Vinted · pour les vendeurs Vinted</p>
-<h1>Tu vends. <span class="grad">Mais sais-tu vraiment combien tu gagnes&nbsp;?</span></h1>
+<h1><span class="w">Tu</span> <span class="w">vends.</span> <span class="grad gline">Mais sais-tu vraiment combien tu gagnes&nbsp;?</span></h1>
 <p class="lead">CNGAPP transforme tes ventes, tes achats et tes dépenses en une vision claire de ton activité.</p>
-<div class="btns"><a class="btn" href="/" data-ev="click_install">Utiliser CNGAPP gratuitement</a><a class="btn ghost" href="#demo" data-ev="click_demo">Voir la démonstration</a></div>
+<div class="btns" data-hero-cta><a class="btn" href="/" data-ev="click_install">Utiliser CNGAPP gratuitement</a><a class="btn ghost" href="#histoire" data-ev="click_demo">Explorer CNGAPP</a></div>
 <ul class="trust"><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg>Gratuit, sans abonnement</li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg>Jamais ton mot de passe Vinted</li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg>iPhone, Android et ordinateur</li></ul>
 </div>
-<figure class="hero-shot" data-reveal style="--d:140ms">
-<div class="phone"><div class="screen"><img src="/img/demo-accueil-780.webp" srcset="/img/demo-accueil.webp 560w, /img/demo-accueil-780.webp 780w" sizes="(min-width: 960px) 340px, 300px" alt="Capture réelle de CNGAPP Vinted en mode exemple : 473,50 € de bénéfice commercial en décembre, 728,00 € de chiffre d’affaires" width="780" height="1688" fetchpriority="high" decoding="async"></div></div>
-<figcaption><span class="tag">Capture réelle</span> Mode exemple de l’appli : les ventes sont fictives, les calculs sont ceux de l’appli.</figcaption>
+<figure class="hero-shot stage" data-stage>
+<div class="orb orb-hero" data-orb data-orb-scale=".3" data-orb-dust="1" aria-hidden="true"></div>
+<div class="tilt" data-tilt>
+<div class="phone hs" data-hotspots><div class="screen"><img src="/img/demo-accueil-780.webp" srcset="/img/demo-accueil.webp 560w, /img/demo-accueil-780.webp 780w" sizes="(min-width: 960px) 320px, 250px" alt="Capture réelle de CNGAPP Vinted en mode exemple : 473,50 € de bénéfice commercial en décembre, 728,00 € de chiffre d’affaires" width="780" height="1688" fetchpriority="high" decoding="async"></div><i class="glare" aria-hidden="true"></i>
+<button type="button" class="hot" style="--x:57%;--y:32%" aria-expanded="false" aria-controls="hot-tip" data-tip="Bénéfice commercial|Ton chiffre d’affaires, moins ce que t’ont coûté les articles vendus et les frais liés aux ventes (emballage, frais à ta charge)." data-ev="click_feature"><span class="sr">Bénéfice commercial : Ton chiffre d’affaires, moins ce que t’ont coûté les articles vendus et les frais liés aux ventes (emballage, frais à ta charge).</span><i aria-hidden="true">1</i></button><button type="button" class="hot" style="--x:72%;--y:40%" aria-expanded="false" aria-controls="hot-tip" data-tip="Résultat après charges|Le bénéfice commercial, moins tes dépenses générales (matériel, abonnements…). Une estimation de gestion, pas ton revenu imposable." data-ev="click_feature"><span class="sr">Résultat après charges : Le bénéfice commercial, moins tes dépenses générales (matériel, abonnements…). Une estimation de gestion, pas ton revenu imposable.</span><i aria-hidden="true">2</i></button><button type="button" class="hot" style="--x:45%;--y:50%" aria-expanded="false" aria-controls="hot-tip" data-tip="Objectif du mois|Ton objectif de bénéfice, et ce qu’il reste à réaliser pour l’atteindre." data-ev="click_feature"><span class="sr">Objectif du mois : Ton objectif de bénéfice, et ce qu’il reste à réaliser pour l’atteindre.</span><i aria-hidden="true">3</i></button><button type="button" class="hot" style="--x:36%;--y:66%" aria-expanded="false" aria-controls="hot-tip" data-tip="Trésorerie|L’argent encaissé, moins ce qui est sorti. Les paiements en attente sont affichés à part." data-ev="click_feature"><span class="sr">Trésorerie : L’argent encaissé, moins ce qui est sorti. Les paiements en attente sont affichés à part.</span><i aria-hidden="true">4</i></button><button type="button" class="hot" style="--x:80%;--y:66%" aria-expanded="false" aria-controls="hot-tip" data-tip="Valeur du stock|Ce que t’ont coûté les articles encore en ta possession : de l’argent immobilisé, pas de la trésorerie." data-ev="click_feature"><span class="sr">Valeur du stock : Ce que t’ont coûté les articles encore en ta possession : de l’argent immobilisé, pas de la trésorerie.</span><i aria-hidden="true">5</i></button>
+<div class="hot-tip" id="hot-tip" aria-live="polite" hidden></div></div>
+<div class="float f1 glass" aria-hidden="true"><span class="kpi-label">Bénéfice commercial · décembre</span><b data-count="47350" data-count-delay="1000">473,50 €</b>
+<svg class="spark" viewBox="0 0 220 64" preserveAspectRatio="none"><defs><linearGradient id="spk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20D99A" stop-opacity=".35"/><stop offset="1" stop-color="#20D99A" stop-opacity="0"/></linearGradient></defs><path class="spark-area" d="M0 64 L0 60 L7.3 60 L14.7 58.7 L22 58.7 L29.3 55.6 L36.7 55.6 L44 54.3 L51.3 54.3 L58.7 51.7 L66 51.7 L73.3 47.9 L80.7 47.9 L88 46.4 L95.3 46.4 L102.7 42.7 L110 39.5 L117.3 39.5 L124.7 34.9 L132 32.8 L139.3 32.8 L146.7 30.6 L154 28.6 L161.3 22.3 L168.7 20.5 L176 16.5 L183.3 14.7 L190.7 12.3 L198 10.4 L205.3 9.4 L212.7 4.6 L220 2 L220 64 Z" fill="url(#spk)"/><path class="spark-line" d="M0 60 L7.3 60 L14.7 58.7 L22 58.7 L29.3 55.6 L36.7 55.6 L44 54.3 L51.3 54.3 L58.7 51.7 L66 51.7 L73.3 47.9 L80.7 47.9 L88 46.4 L95.3 46.4 L102.7 42.7 L110 39.5 L117.3 39.5 L124.7 34.9 L132 32.8 L139.3 32.8 L146.7 30.6 L154 28.6 L161.3 22.3 L168.7 20.5 L176 16.5 L183.3 14.7 L190.7 12.3 L198 10.4 L205.3 9.4 L212.7 4.6 L220 2" pathLength="1"/></svg>
+<small><span class="g">▲ 123,88 %</span> par rapport à novembre</small></div>
+<div class="float f2 glass" aria-hidden="true"><svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" pathLength="100"/><circle class="ring-v" cx="22" cy="22" r="18" pathLength="100" style="--v:94.7"/></svg><span><span class="kpi-label">Objectif du mois</span><b>473,50 € / 500 €</b><small>Encore 26,50 €</small></span></div>
+<div class="float f3 glass" aria-hidden="true"><span class="kpi-label">Trésorerie</span><b>733,20 €</b><small>+ 87,00 € en attente</small></div>
+</div>
+<figcaption><span class="tag">Capture réelle</span> Touche les points pour comprendre chaque chiffre. Mode exemple : ventes fictives, calculs de l’appli.</figcaption>
 </figure>
 </div></section>
 
+<section class="sec solde" id="piege"><div class="wrap">
+<div class="sec-head" data-reveal><p class="eyebrow">Le piège</p><h2>Ton solde Vinted n’est pas ton bénéfice</h2><p class="lead">Bascule pour voir la différence sur 4 ventes du mode exemple.</p></div>
+<div class="flip card" data-flip data-reveal>
+<div class="flip-switch"><span class="fl-a">Solde Vinted</span><button type="button" role="switch" aria-checked="false" class="switch" aria-label="Afficher ce que tu gagnes vraiment" data-ev="calculator_interaction"><i></i></button><span class="fl-b">Vrai bénéfice</span></div>
+<ul class="flip-rows"><li><span>Sweat Carhartt WIP<small data-cost>− 11,50 € (achat + frais)</small></span><b data-va="3200" data-vb="2050">+32,00 €</b></li><li><span>Veste Adidas vintage<small data-cost>− 10,50 € (achat + frais)</small></span><b data-va="3500" data-vb="2450">+35,00 €</b></li><li><span>Sacoche Lacoste<small data-cost>− 6,50 € (achat + frais)</small></span><b data-va="2000" data-vb="1350">+20,00 €</b></li><li><span>Casquette New Era<small data-cost>− 3,50 € (achat + frais)</small></span><b data-va="1100" data-vb="750">+11,00 €</b></li></ul>
+<div class="flip-total"><span>Total</span><b data-va="9800" data-vb="6600">+98,00 €</b></div>
+<p class="flip-note"><span class="fl-a">Le porte-monnaie Vinted additionne tes ventes. Il ne sait pas ce que tes articles t’ont coûté.</span><span class="fl-b">32,00 € de moins : c’est ce que tes articles et tes frais t’ont coûté. CNGAPP le calcule pour chaque vente.</span></p>
+</div>
+</div></section>
+
 <section class="sec sim-sec" id="simulateur"><div class="wrap">
-<div class="sec-head" data-reveal><p class="eyebrow">Simulateur</p><h2>Fais le calcul en 10 secondes</h2><p class="lead">Entre le prix de vente, ce que l’article t’a coûté et tes frais : tu vois tout de suite ce qu’il te reste vraiment.</p></div>
-<div class="sim2" data-reveal>
+<div class="sec-head" data-reveal><p class="eyebrow">Simulateur</p><h2>Fais le calcul en 10 secondes</h2><p class="lead">Une vente, ou tout ton mois : tu vois tout de suite ce qu’il te reste vraiment.</p></div>
+<div data-tabs data-reveal>
+<div class="seg" role="tablist" aria-label="Type de calcul"><button type="button" role="tab" id="mode-1" aria-controls="pane-1" aria-selected="true" data-ev="calculator_interaction">Une vente</button><button type="button" role="tab" id="mode-m" aria-controls="pane-m" aria-selected="false" tabindex="-1" data-ev="calculator_interaction">Mon mois</button></div>
+<div class="sim2 tab-panel" role="tabpanel" id="pane-1" aria-labelledby="mode-1">
 <form class="card sim-form" id="sim" data-calc data-track-calc novalidate>
+<div class="presets" role="group" aria-label="Exemples"><span class="mut">Exemples :</span><button type="button" class="chip-btn" data-preset="25|8|0,50" data-ev="calculator_interaction">Sweat · 25 €</button><button type="button" class="chip-btn" data-preset="85|35|0,50" data-ev="calculator_interaction">Doudoune · 85 €</button><button type="button" class="chip-btn" data-preset="60|25|0,50" data-ev="calculator_interaction">Baskets · 60 €</button></div>
 <label class="field"><span>Prix de vente <small>ce que tu encaisses</small></span><span class="money"><input name="vente" inputmode="decimal" autocomplete="off" spellcheck="false" value="25"></span></label>
 <label class="field"><span>Prix d’achat <small>de l’article</small></span><span class="money"><input name="achat" inputmode="decimal" autocomplete="off" spellcheck="false" value="8"></span></label>
 <label class="field"><span>Frais <small>emballage, Boost…</small></span><span class="money"><input name="frais" inputmode="decimal" autocomplete="off" spellcheck="false" value="0,50"></span></label>
@@ -68,6 +100,29 @@
 </div>
 </div>
 </div>
+<div class="sim2 tab-panel" role="tabpanel" id="pane-m" aria-labelledby="mode-m" hidden>
+<form class="card sim-form" id="simm" data-month data-track-calc novalidate>
+<label class="field rng"><span>Ventes par mois <output data-rng="n">20</output></span><input type="range" name="n" min="1" max="150" step="1" value="20" data-unit=""></label>
+<label class="field rng"><span>Prix de vente moyen <output data-rng="prix">25 €</output></span><input type="range" name="prix" min="5" max="150" step="1" value="25" data-unit=" €"></label>
+<label class="field rng"><span>Prix d’achat moyen <output data-rng="cout">8 €</output></span><input type="range" name="cout" min="0" max="100" step="1" value="8" data-unit=" €"></label>
+<label class="field rng"><span>Frais moyens par vente <output data-rng="frais">0.5 €</output></span><input type="range" name="frais" min="0" max="5" step="0.1" value="0.5" data-unit=" €"></label>
+<label class="field rng"><span>Dépenses du mois <output data-rng="dep">15 €</output></span><input type="range" name="dep" min="0" max="300" step="5" value="15" data-unit=" €"></label>
+<p class="mut" style="margin:0">Dépenses : emballages, Boost, déplacements…</p>
+</form>
+<div class="card sim-out" data-results="simm" aria-live="polite">
+<span class="kpi-label">Bénéfice du mois</span>
+<span class="val pos" data-out="m-benef">+315,00 €</span>
+<span class="sim-hint" data-out="m-hint">Avec 20 ventes à 25,00 € en moyenne, il te reste 315,00 € ce mois-ci.</span>
+<div class="res-grid">
+<div class="res"><span class="kpi-label">Chiffre d’affaires</span><b data-out="m-ca">500,00 €</b></div>
+<div class="res"><span class="kpi-label">Coûts du mois</span><b data-out="m-cout">185,00 €</b><small>achats, frais et dépenses</small></div>
+<div class="res"><span class="kpi-label">Marge</span><b data-out="m-marge">63 %</b></div>
+<div class="res"><span class="kpi-label">Sur 12 mois</span><b data-out="m-an">3 780,00 €</b><small>au même rythme</small></div>
+</div>
+<p class="mut" style="margin:10px 0 0">Estimation à partir de moyennes. Dans l’appli, chaque vente est calculée avec ses vrais montants.</p>
+</div>
+</div>
+</div>
 <p class="sim-note">Mêmes formules que dans l’appli. En France, un vendeur particulier ne paie pas de commission sur ses ventes Vinted : les frais de protection et de livraison sont payés par l’acheteur (<a href="https://www.vinted.fr/pricelist" rel="nofollow">grille tarifaire de Vinted</a>). <a href="/calculateur-benefice-vinted/?vente=25.00&amp;achat=8.00&amp;emb=0.50" data-base="/calculateur-benefice-vinted/" data-calc-link="sim">Calculateur détaillé</a></p>
 <div class="cta-row" data-reveal><a class="btn" href="/" data-ev="click_install">Utiliser CNGAPP gratuitement</a><span class="mut">Pour faire ce calcul sur toutes tes ventes, automatiquement.</span></div>
 </div></section>
@@ -75,25 +130,20 @@
 <section class="sec" id="demo"><div class="wrap">
 <div class="sec-head" data-reveal><p class="eyebrow">Démonstration</p><h2>De l’achat au bilan, en 30 secondes</h2><p class="lead">Une vraie vidéo de l’appli, filmée en mode exemple : rien n’est simulé, seules les données sont fictives.</p></div>
 <div class="video-row">
-<figure class="video" data-reveal><div class="phone vphone"><div class="screen"><video controls playsinline muted preload="none" poster="/img/parcours-poster.webp" width="600" height="1414" data-ev-play="click_demo" aria-label="Vidéo : un achat, sa vente, le bénéfice calculé, le stock et le bilan mis à jour"><source src="/img/parcours-cngapp.mp4" type="video/mp4">Ton navigateur ne lit pas la vidéo : <a href="/img/parcours-cngapp.mp4">télécharge-la</a>.</video></div></div>
+<figure class="video" data-reveal><div class="phone vphone"><div class="screen"><video id="parcours" controls playsinline muted preload="none" poster="/img/parcours-poster.webp" width="600" height="1414" data-ev-play="click_demo" aria-label="Vidéo : un achat, sa vente, le bénéfice calculé, le stock et le bilan mis à jour"><source src="/img/parcours-cngapp.mp4" type="video/mp4">Ton navigateur ne lit pas la vidéo : <a href="/img/parcours-cngapp.mp4">télécharge-la</a>.</video></div></div>
 <figcaption><span class="tag">Vidéo réelle</span> Mode exemple · 32 secondes · sans son</figcaption></figure>
-<ol class="steps-v vsteps" data-reveal style="--d:120ms">
-<li><span><b>J’enregistre un achat.</b> Une veste en jean achetée 9,00 € en friperie.</span></li>
-<li><span><b>Le stock est mis à jour.</b> Elle apparaît avec son coût et son bénéfice prévu.</span></li>
-<li><span><b>J’ajoute la vente.</b> Vendue 30,00 €, avec 0,50 € d’emballage.</span></li>
-<li><span><b>Le bénéfice est calculé.</b> 30,00 − 9,00 − 0,50 = <b class="g">+20,50 €</b>, avec la marge et la rentabilité.</span></li>
-<li><span><b>Le stock et le bilan suivent.</b> L’article sort du stock, le bilan du mois intègre la vente.</span></li>
-</ol>
+<div class="chapters" data-reveal style="--d:120ms"><p class="mut" style="margin:0 0 10px">Touche une étape pour y aller :</p><ol class="steps-v vsteps"><li><button type="button" class="chap" data-t="2.2" data-ev="click_demo"><span class="ct">0:02</span><span><b>J’enregistre un achat.</b> Une veste en jean achetée 9,00 € en friperie.</span></button></li><li><button type="button" class="chap" data-t="12" data-ev="click_demo"><span class="ct">0:12</span><span><b>Il arrive dans le stock.</b> Avec son coût et son bénéfice prévu.</span></button></li><li><button type="button" class="chap" data-t="14.8" data-ev="click_demo"><span class="ct">0:14</span><span><b>J’ajoute la vente.</b> Vendue 30,00 €, avec 0,50 € d’emballage.</span></button></li><li><button type="button" class="chap" data-t="22.4" data-ev="click_demo"><span class="ct">0:22</span><span><b>Le bénéfice est calculé.</b> 30,00 − 9,00 − 0,50 = <b class="g">+20,50 €</b>, avec la marge et la rentabilité.</span></button></li><li><button type="button" class="chap" data-t="25.6" data-ev="click_demo"><span class="ct">0:25</span><span><b>Le stock est mis à jour.</b> La veste sort du stock.</span></button></li><li><button type="button" class="chap" data-t="28.4" data-ev="click_demo"><span class="ct">0:28</span><span><b>Le bilan du mois suit.</b> La vente est ajoutée au bilan du mois.</span></button></li></ol></div>
 </div>
 </div></section>
 
 <div class="divider"></div>
 <section class="sec" id="benefices"><div class="wrap">
 <div class="sec-head" data-reveal><p class="eyebrow">Ce que tu y gagnes</p><h2>Tes chiffres, enfin clairs</h2><p class="lead">Chaque écran ci-dessous est une capture réelle de l’appli en mode exemple.</p></div>
-<div class="demo" data-tabs data-caption="benef-cap" data-reveal>
+<div class="demo" data-tabs data-caption="benef-cap" data-carousel data-reveal>
 <div role="tablist" aria-label="Ce que l’appli te montre" class="tabs"><button type="button" role="tab" class="tab" id="tab-accueil" aria-controls="shot-accueil" aria-selected="true" tabindex="0" data-ev="click_feature" data-cap="Savoir combien tu gagnes vraiment|Le bénéfice du mois, après prix d’achat et frais : pas ton solde Vinted. Avec le chiffre d’affaires, la trésorerie et ton objectif.">Savoir combien tu gagnes vraiment<small>Ton bénéfice</small></button><button type="button" role="tab" class="tab" id="tab-rentables" aria-controls="shot-rentables" aria-selected="false" tabindex="-1" data-ev="click_feature" data-cap="Repérer tes articles les plus rentables|Pose la question à l’assistant : il classe tes ventes par bénéfice, avec le prix de vente, le coût et la marge de chacune.">Repérer tes articles les plus rentables<small>Les plus rentables</small></button><button type="button" role="tab" class="tab" id="tab-stock" aria-controls="shot-stock" aria-selected="false" tabindex="-1" data-ev="click_feature" data-cap="Connaître la valeur de ton stock|Ce que ton stock t’a coûté, ce qu’il rapporterait aux prix prévus, et depuis quand chaque article attend.">Connaître la valeur de ton stock<small>Ton stock</small></button><button type="button" role="tab" class="tab" id="tab-depenses" aria-controls="shot-depenses" aria-selected="false" tabindex="-1" data-ev="click_feature" data-cap="Suivre tes dépenses|Emballages, déplacements, nettoyage : chaque dépense dans sa catégorie, déduite de ton résultat.">Suivre tes dépenses<small>Tes dépenses</small></button><button type="button" role="tab" class="tab" id="tab-a-traiter" aria-controls="shot-a-traiter" aria-selected="false" tabindex="-1" data-ev="click_feature" data-cap="Voir les ventes à traiter|Les ventes à confirmer, à expédier ou en attente de paiement, regroupées pour ne rien oublier.">Voir les ventes à traiter<small>À traiter</small></button><button type="button" role="tab" class="tab" id="tab-evolution" aria-controls="shot-evolution" aria-selected="false" tabindex="-1" data-ev="click_feature" data-cap="Comprendre l’évolution de ton activité|Chiffre d’affaires et bénéfice comparés à la période précédente, et la liste « À surveiller » de ce qui demande ton attention.">Comprendre l’évolution de ton activité<small>Ton évolution</small></button></div>
 <div class="phone"><div class="screen"><div class="shot-p" role="tabpanel" id="shot-accueil" aria-labelledby="tab-accueil"><img src="/img/demo-accueil.webp" alt="Écran Mon activité en mode exemple : 473,50 € de bénéfice commercial en décembre" width="560" height="1212" loading="lazy" decoding="async"></div><div class="shot-p" role="tabpanel" id="shot-rentables" aria-labelledby="tab-rentables" hidden><img src="/img/demo-rentables.webp" alt="Assistant en mode exemple : les 5 articles les plus rentables, le premier à +49,50 €" width="560" height="1212" loading="lazy" decoding="async"></div><div class="shot-p" role="tabpanel" id="shot-stock" aria-labelledby="tab-stock" hidden><img src="/img/demo-stock.webp" alt="Écran Stock en mode exemple : 3 articles, 31,00 € immobilisés" width="560" height="1212" loading="lazy" decoding="async"></div><div class="shot-p" role="tabpanel" id="shot-depenses" aria-labelledby="tab-depenses" hidden><img src="/img/demo-depenses.webp" alt="Écran Dépenses en mode exemple, par catégorie" width="560" height="1212" loading="lazy" decoding="async"></div><div class="shot-p" role="tabpanel" id="shot-a-traiter" aria-labelledby="tab-a-traiter" hidden><img src="/img/demo-a-traiter.webp" alt="Écran Ventes en mode exemple, filtré sur les ventes à confirmer" width="560" height="1212" loading="lazy" decoding="async"></div><div class="shot-p" role="tabpanel" id="shot-evolution" aria-labelledby="tab-evolution" hidden><img src="/img/demo-evolution.webp" alt="Accueil en mode exemple : évolution du chiffre d’affaires (+115 %) et liste À surveiller" width="560" height="1212" loading="lazy" decoding="async"></div></div></div>
-<div class="demo-cap" id="benef-cap"><h3>Savoir combien tu gagnes vraiment</h3><p>Le bénéfice du mois, après prix d’achat et frais : pas ton solde Vinted. Avec le chiffre d’affaires, la trésorerie et ton objectif.</p></div>
+<div class="demo-side"><div class="demo-cap" id="benef-cap"><h3>Savoir combien tu gagnes vraiment</h3><p>Le bénéfice du mois, après prix d’achat et frais : pas ton solde Vinted. Avec le chiffre d’affaires, la trésorerie et ton objectif.</p></div>
+<div class="car-ctrl"><button type="button" class="car-btn" data-car="prev" aria-label="Écran précédent" data-ev="click_feature">‹</button><span class="car-prog" aria-hidden="true"><i></i></span><button type="button" class="car-btn" data-car="play" aria-label="Mettre en pause le défilement" aria-pressed="false">❚❚</button><button type="button" class="car-btn" data-car="next" aria-label="Écran suivant" data-ev="click_feature">›</button></div></div>
 </div>
 <div class="cta-row center" data-reveal><a class="btn" href="/" data-ev="click_install">Utiliser CNGAPP gratuitement</a></div>
 </div></section>
@@ -173,11 +223,12 @@
 </div></section>
 
 <section class="sec" style="padding-top:0"><div class="wrap">
-<div class="final" data-reveal><div><h2>Tu vends déjà. Sache enfin ce que tu gagnes.</h2><p class="lead">Ventes, achats, stock, dépenses et bénéfice : tout au même endroit, gratuitement.</p>
+<div class="final" data-reveal data-final><div><h2>Tu vends déjà. Sache enfin ce que tu gagnes.</h2><p class="lead">Ventes, achats, stock, dépenses et bénéfice : tout au même endroit, gratuitement.</p>
 <div class="btns"><a class="btn" href="/" data-ev="click_install">Utiliser CNGAPP gratuitement</a></div>
 <p class="mut" style="margin:18px 0 0">iPhone, Android et ordinateur · sans compte à créer · <a href="/calculateur-benefice-vinted/">calculateur de bénéfice</a></p></div>
 <div class="phone" aria-hidden="true"><div class="screen"><img src="/img/demo-rentables.webp" alt="" width="560" height="1212" loading="lazy" decoding="async"></div></div></div>
 </div></section>
+<div class="sticky-cta" data-sticky hidden><a class="btn" href="/" data-ev="click_install">Utiliser CNGAPP gratuitement</a></div>
 </main>
 <footer class="foot"><div class="in">
 <div class="about"><a class="brand" href="/decouvrir/"><svg viewBox="-4 -4 328 88" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M88 4 H40 A36 36 0 0 0 40 76 H88"/><path d="M124 76 V4 L196 76 V4"/><path d="M316 4 H268 A36 36 0 0 0 268 76 H298 A18 18 0 0 0 316 58 V40"/><path d="M316 40 H276" stroke="#20D99A"/></svg><span>CNGAPP</span></a><p>CNGAPP Vinted, l’appli gratuite des vendeurs Vinted : ventes, achats, stock, dépenses et vrai bénéfice au même endroit.</p></div>
@@ -185,7 +236,7 @@
 <nav aria-label="Guides"><h2>Guides</h2><ul><li><a href="/guides/calculer-benefice-vinted/">Calculer son bénéfice</a></li><li><a href="/guides/prix-revente-vinted/">Fixer son prix de revente</a></li><li><a href="/guides/rentabiliser-lot-vinted/">Rentabiliser un lot</a></li><li><a href="/guides/vinted-impots-dac7/">Vinted et impôts</a></li><li><a href="/guides/suivre-ventes-vinted-sans-tableur/">Suivre ses ventes</a></li><li><a href="/guides/imprimer-bordereaux-vinted/">Imprimer ses bordereaux</a></li></ul></nav>
 <nav aria-label="Informations"><h2>Informations</h2><ul><li><a href="/confidentialite.html">Confidentialité</a></li><li><a href="/conditions.html">Conditions d’utilisation</a></li><li><a href="https://www.instagram.com/cngvinted/" rel="me">Instagram @cngvinted</a></li></ul></nav>
 </div><p class="legalline">CNGAPP est un outil indépendant, sans lien avec Vinted. Mis à jour le 31 décembre 2026.</p></footer>
-<script src="/site.js?v=80908a70f9" defer></script>
-
+<script src="/site.js?v=f8687705a9" defer></script>
+<script src="/orb.js?v=dffdbbb14c" defer></script>
 </body>
 </html>
