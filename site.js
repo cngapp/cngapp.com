@@ -224,37 +224,109 @@
     paint();
   }
 
-  /* Récit au défilement : la scène au milieu de l'écran pilote le téléphone épinglé (écran, annotations, pose) */
+  /* Récit au défilement : la scène qui passe au milieu de l'écran pilote le téléphone épinglé.
+     Le téléphone montre une vraie vidéo de l'appli (mode exemple) dont l'image suit le défilement ;
+     les annotations n'apparaissent que sur l'écran tenu en fin de scène (identique à la capture). Repli : les captures. */
   var story = d.querySelector('[data-story]');
   if (story) {
     var scenes = $$('.scene', story), p3d = story.querySelector('[data-p3d]'), order = scenes.map(function (s) { return s.getAttribute('data-scene'); });
-    var POSE = [[-12, 4, 1], [9, 2, 1.03], [-7, 5, 1.05], [11, 3, 1.02], [-10, 2, 1.03], [7, 4, 1.04]], active = null;
-    function activate(id) {
+    var vid2 = story.querySelector('video.scrub'), times = {}, vidOK = false, wantT = 0, shownT = -1, storyIn = false, lastP = -1;
+    try { times = JSON.parse(vid2.getAttribute('data-times') || '{}'); } catch (x) { times = {}; }
+    var POSE = [[-12, 4, 1], [9, 2, 1.03], [-7, 5, 1.05], [11, 3, 1.02], [-10, 2, 1.03], [7, 4, 1.04]], active = null, annsOn = null;
+    var HOLD = 0.55; // part de la scène consacrée au mouvement ; le reste montre l'écran tenu
+    function setActive(id) {
       if (id === active) return; active = id; var i = order.indexOf(id);
       scenes.forEach(function (s) { s.classList.toggle('on', s.getAttribute('data-scene') === id); });
       $$('[data-shot]', story).forEach(function (e) { e.hidden = e.getAttribute('data-shot') !== id; });
-      $$('[data-anns]', story).forEach(function (e) { if (e.getAttribute('data-anns') === id) e.setAttribute('data-on', ''); else e.removeAttribute('data-on'); });
       $$('[data-rail]', story).forEach(function (e) { if (e.getAttribute('data-rail') === id) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); });
       if (p3d && !reduce && POSE[i]) { p3d.style.setProperty('--ry', POSE[i][0] + 'deg'); p3d.style.setProperty('--rx', POSE[i][1] + 'deg'); p3d.style.setProperty('--sc', POSE[i][2]); }
     }
+    function setAnns(id) {
+      if (id === annsOn) return; annsOn = id;
+      $$('[data-anns]', story).forEach(function (e) { if (e.getAttribute('data-anns') === id) e.setAttribute('data-on', ''); else e.removeAttribute('data-on'); });
+    }
+    function frame2() {
+      // sur mobile, le texte se lit sous le téléphone épinglé : la ligne de lecture est plus bas
+      var mid = w.innerHeight * (w.innerWidth < 960 ? 0.78 : 0.5), cur = null, prog = 0;
+      for (var i = 0; i < scenes.length; i++) {
+        var r = scenes[i].getBoundingClientRect();
+        if (r.top <= mid && r.bottom > mid) { cur = scenes[i]; prog = (mid - r.top) / r.height; break; }
+        if (i === 0 && r.top > mid) { cur = scenes[0]; prog = 0; }
+        if (i === scenes.length - 1 && r.bottom <= mid) { cur = scenes[i]; prog = 1; }
+      }
+      if (!cur) return;
+      var id = cur.getAttribute('data-scene'); setActive(id);
+      var held = prog >= HOLD || !vidOK;
+      setAnns(held ? id : null);
+      var tm = times[id];
+      if (vidOK && tm) wantT = prog < HOLD ? tm[0] + (tm[1] - tm[0]) * (prog / HOLD) : tm[1] + (tm[2] - tm[1]) * ((prog - HOLD) / (1 - HOLD)) * 0.9;
+      // légère rotation continue pendant la scène (ordinateur)
+      if (p3d && !reduce && w.innerWidth >= 960) p3d.style.setProperty('--dy', ((prog - 0.5) * 10).toFixed(2) + 'deg');
+    }
+    var sq = false;
+    function qs() { if (!sq) { sq = true; w.requestAnimationFrame(function () { sq = false; frame2(); }); } }
+    w.addEventListener('scroll', function () { if (storyIn) qs(); }, { passive: true });
+    w.addEventListener('resize', qs);
+    // la vidéo suit la cible en douceur, sans empiler les recherches
+    var looping = false;
+    function seekLoop() {
+      if (looping) return; looping = true;
+      (function tick() {
+        if (!storyIn || !vidOK) { looping = false; return; }
+        if (!vid2.seeking) {
+          shownT = shownT < 0 ? wantT : shownT + (wantT - shownT) * 0.35;
+          if (Math.abs(vid2.currentTime - shownT) > 0.03) { try { vid2.currentTime = Math.max(0, Math.min(vid2.duration - 0.05, shownT)); } catch (x) { /* rien */ } }
+        }
+        w.requestAnimationFrame(tick);
+      })();
+    }
+    function loadVideo() {
+      if (vid2._asked) return; vid2._asked = true;
+      var conn = navigator.connection; if (reduce || (conn && conn.saveData)) return; // captures fixes seulement
+      vid2.preload = 'auto'; vid2.src = vid2.getAttribute('data-src');
+      vid2.addEventListener('loadeddata', function () {
+        // iPhone : une lecture muette puis pause autorise ensuite le positionnement image par image
+        var pr = vid2.play(); var stop = function () { vid2.pause(); vidOK = true; story.classList.add('has-video'); frame2(); seekLoop(); };
+        if (pr && pr.then) pr.then(stop).catch(stop); else stop();
+      }, { once: true });
+      vid2.addEventListener('error', function () { vidOK = false; story.classList.remove('has-video'); }, { once: true });
+    }
     if ('IntersectionObserver' in w) {
-      var sio2 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) activate(e.target.getAttribute('data-scene')); }); }, { rootMargin: '-45% 0px -45% 0px' });
-      scenes.forEach(function (s) { sio2.observe(s); });
+      new IntersectionObserver(function (es) { if (es[0].isIntersecting) loadVideo(); }, { rootMargin: '100% 0px 100% 0px' }).observe(story);
+      new IntersectionObserver(function (es) { storyIn = es[0].isIntersecting; if (storyIn) { qs(); if (vidOK) seekLoop(); } }).observe(story);
+    } else { storyIn = true; }
+    setActive(order[0]); setAnns(order[0]); frame2();
+  }
+
+  /* Transitions en profondeur : chaque section arrive de loin (inclinée, plus petite) et recule en sortant.
+     Seulement transform et opacity (rapides) ; rien n'est bloqué, le défilement reste celui du navigateur. */
+  var secs = $$('main > .sec');
+  if (secs.length && !reduce && 'IntersectionObserver' in w) {
+    var live = new Set(), dq = false, wideD = w.matchMedia('(min-width: 860px)');
+    secs.forEach(function (sec) {
+      var seam = d.createElement('span'); seam.className = 'seam'; seam.setAttribute('aria-hidden', 'true'); sec.insertBefore(seam, sec.firstChild);
+      sec._wrap = sec.querySelector(':scope > .wrap'); sec._seam = seam;
+    });
+    function depth() {
+      dq = false;
+      var vh = w.innerHeight, big = wideD.matches;
+      live.forEach(function (sec) {
+        var r = sec.getBoundingClientRect(), wr = sec._wrap; if (!wr) return;
+        var inn = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.7))), out = Math.max(0, Math.min(1, (vh * 0.42 - r.bottom) / (vh * 0.42)));
+        var e = 1 - Math.pow(1 - inn, 3);
+        if (e >= 1 && out <= 0) { if (wr._on) { wr.style.transform = ''; wr.style.opacity = ''; wr._on = false; } }
+        else {
+          var ty = (1 - e) * (big ? 70 : 34) + out * (big ? 60 : 30), sc = (0.93 + 0.07 * e) * (1 - out * 0.06), rx = big ? (1 - e) * 8 : 0;
+          wr.style.transform = 'perspective(1400px) translate3d(0,' + ty.toFixed(1) + 'px,0) rotateX(' + rx.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+          wr.style.opacity = (Math.min(1, 0.25 + 0.75 * e) * (1 - out * 0.8)).toFixed(3); wr._on = true;
+        }
+        sec._seam.style.transform = 'translateX(-50%) scaleX(' + e.toFixed(3) + ')'; sec._seam.style.opacity = (e * (1 - out)).toFixed(3);
+      });
     }
-    activate(order[0]);
-    // légère rotation continue pendant qu'on parcourt une scène (ordinateur seulement)
-    if (p3d && !reduce) {
-      var wideS = w.matchMedia('(min-width: 960px)'), qd = false, storyOn = false;
-      if ('IntersectionObserver' in w) new IntersectionObserver(function (es) { storyOn = es[0].isIntersecting; }).observe(story);
-      w.addEventListener('scroll', function () {
-        if (!storyOn || !wideS.matches || qd) return; qd = true;
-        w.requestAnimationFrame(function () {
-          qd = false; var el = d.getElementById('scene-' + active); if (!el) return;
-          var r = el.getBoundingClientRect(), k = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - innerHeight / 2) / (innerHeight / 2)));
-          p3d.style.setProperty('--dy', (k * 5).toFixed(2) + 'deg');
-        });
-      }, { passive: true });
-    }
+    function qd() { if (!dq) { dq = true; w.requestAnimationFrame(depth); } }
+    var dio = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) live.add(en.target); else { live.delete(en.target); } }); qd(); }, { rootMargin: '10% 0px 10% 0px' });
+    secs.forEach(function (sec) { dio.observe(sec); });
+    w.addEventListener('scroll', qd, { passive: true }); w.addEventListener('resize', qd);
   }
 
   /* Points à toucher sur la capture : explication de chaque chiffre */
@@ -429,31 +501,72 @@
   /* Bouton fixe sur mobile : visible quand les boutons du haut et du bas ne le sont pas */
   var sticky = d.querySelector('[data-sticky]');
   if (sticky && 'IntersectionObserver' in w) {
-    // caché dès qu'un autre bouton « Utiliser CNGAPP » ou le pied de page est à l'écran (jamais deux boutons identiques)
+    // Caché : quand un autre bouton « Utiliser CNGAPP » ou le pied de page est à l'écran (jamais deux boutons identiques),
+    // pendant une saisie, et dès qu'il recouvrirait un élément sur lequel on peut agir (bouton, champ, curseur, vidéo…).
     var watched = $$('main a.btn[href="/"]').filter(function (a) { return !sticky.contains(a); }).concat($$('.foot')), seen = new Set();
+    // éléments sur lesquels on agit, et résultats clés qu'il ne doit jamais masquer
+    var INTER = 'a[href],button,input,select,textarea,video,summary,[role="tab"],[role="switch"],.hot,.chap,.sim-out,.flip,.x-chat';
+    var covered = false, typing = false, calm = 0, probeQ = false, storyStage = d.querySelector('.story-stage'), storyScenes = d.querySelector('.story-scenes');
+    function decide() {
+      var band = storyStage && w.innerWidth < 960 && (function () { var r = storyStage.getBoundingClientRect(); return r.top < 70 && storyScenes.getBoundingClientRect().bottom > w.innerHeight * 0.6; })();
+      var want = !seen.size && w.scrollY > 300 && !typing && !covered && !band;
+      sticky.hidden = false; sticky.classList.toggle('show', want);
+      sticky.setAttribute('data-why', want ? '' : seen.size ? 'cta' : typing ? 'saisie' : covered ? 'element' : band ? 'recit' : 'haut');
+    }
+    function probe() {
+      probeQ = false;
+      // saisie terminée si le champ actif est sorti de l'écran
+      if (typing && d.activeElement) { var ar = d.activeElement.getBoundingClientRect(); if (ar.bottom < 0 || ar.top > w.innerHeight) typing = false; }
+      // zone occupée par le bouton une fois affiché (bas de l'écran), testée en plusieurs points
+      var H = w.innerHeight, W = w.innerWidth, hit = false;
+      [H - 14, H - 38, H - 66].forEach(function (y) {
+        [0.12, 0.3, 0.5, 0.7, 0.88].forEach(function (fx) {
+          if (hit) return;
+          var list = d.elementsFromPoint ? d.elementsFromPoint(W * fx, y) : [];
+          for (var i = 0; i < list.length; i++) {
+            var el = list[i]; if (sticky.contains(el)) continue;
+            if (el.closest && el.closest(INTER)) hit = true;
+            break;
+          }
+        });
+      });
+      if (hit) { covered = true; clearTimeout(calm); calm = 0; decide(); }
+      else if (covered) { if (!calm) calm = setTimeout(function () { calm = 0; covered = false; decide(); }, 220); }
+      else decide();
+    }
+    function queueProbe() { if (!probeQ) { probeQ = true; w.requestAnimationFrame(probe); } }
     var sio = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
-      sticky.hidden = false; sticky.classList.toggle('show', !seen.size && w.scrollY > 300);
+      queueProbe();
     });
     watched.forEach(function (el) { sio.observe(el); });
+    w.addEventListener('scroll', queueProbe, { passive: true });
+    w.addEventListener('resize', queueProbe);
+    d.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('input,select,textarea')) { typing = true; decide(); } });
+    d.addEventListener('focusout', function () { typing = false; queueProbe(); });
+    d.addEventListener('pointerdown', function (e) { if (e.target.matches && e.target.matches('input[type=range]')) { typing = true; decide(); } }, true);
+    d.addEventListener('pointerup', function () { if (typing && !(d.activeElement && d.activeElement.matches('input:not([type=range]),select,textarea'))) { typing = false; queueProbe(); } }, true);
+    queueProbe();
   }
 
   /* Démonstration de JARVIS : réponses écrites à l'avance, rien n'est envoyé.
-     L'orbe écoute quand on choisit une question, « parle » pendant l'affichage de la réponse
-     ou pendant la vraie lecture à voix haute. Jamais d'état « réflexion » : aucune opération n'a lieu. */
+     L'orbe écoute quand on choisit une question (ou quand on la touche), réfléchit seulement pendant une vraie opération
+     (le chargement de la réponse depuis /assistant-demo.json, la préparation de la voix), « parle » pendant l'affichage
+     de la réponse ou la vraie lecture à voix haute. */
   var jv = d.querySelector('[data-jarvis]');
   if (jv) {
     var msgs = jv.querySelector('.msgs'), orbEl = d.querySelector('.orb-asst'), lab = d.querySelector('[data-orb-label]'), busy = false;
     var answers = JSON.parse(jv.getAttribute('data-answers') || '{}'), synth = w.speechSynthesis && w.SpeechSynthesisUtterance ? w.speechSynthesis : null;
-    var LABELS = { idle: 'En veille', listening: 'À l’écoute de ta question', speaking: 'Réponse écrite à l’avance', reading: 'Lecture par la voix de ton appareil' };
+    var LABELS = { idle: 'En veille', listening: 'À l’écoute', thinking: 'Réflexion : chargement de la réponse', voice: 'Réflexion : préparation de la voix', speaking: 'Réponse écrite à l’avance', reading: 'Lecture par la voix de ton appareil' };
     function state(s) {
-      var orbS = s === 'reading' ? 'speaking' : s;
+      var orbS = s === 'reading' ? 'speaking' : s === 'voice' ? 'thinking' : s;
       if (orbEl) { orbEl.setAttribute('data-orb-state', orbS); if (orbEl._orb) orbEl._orb.setState(orbS); }
       if (lab) { lab.setAttribute('data-state', s); lab.querySelector('span').textContent = LABELS[s]; }
     }
     function pulse(v) { if (orbEl && orbEl._orb) orbEl._orb.setLevel(v); }
     function add(cls, html) { var m = d.createElement('div'); m.className = 'msg ' + cls; m.innerHTML = html; msgs.appendChild(m); msgs.scrollTop = msgs.scrollHeight; return m; }
     var cmds = $$('.cmd', jv);
+    if (orbEl) orbEl.addEventListener('orbtouch', function (e) { if (!busy && lab) state(e.detail.down ? 'listening' : 'idle'); });
     cmds.forEach(function (b) {
       b.addEventListener('pointerenter', function () { if (!busy) state('listening'); });
       b.addEventListener('focus', function () { if (!busy) state('listening'); });
@@ -462,7 +575,7 @@
       b.addEventListener('click', function () {
         if (busy) return; busy = true; if (synth) synth.cancel();
         cmds.forEach(function (x) { x.disabled = true; });
-        var text = answers[b.getAttribute('data-q')] || '';
+        var key = b.getAttribute('data-q'), text = answers[key] || '';
         add('me', b.textContent);
         var m = add('ai', '<span class="who">JARVIS · démonstration fictive</span><span class="txt"></span>'), span = m.querySelector('.txt');
         var finish = function () {
@@ -471,7 +584,7 @@
             var btn = d.createElement('button'); btn.type = 'button'; btn.className = 'listen'; btn.textContent = 'Écouter';
             btn.addEventListener('click', function () {
               if (btn.getAttribute('aria-pressed') === 'true') { synth.cancel(); return; }
-              synth.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = 1.02;
+              synth.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = 1.02; state('voice');
               u.onstart = function () { btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Arrêter'; state('reading'); };
               u.onboundary = function () { pulse(0.55 + Math.random() * 0.45); };
               u.onend = u.onerror = function () { btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Écouter'; state('idle'); };
@@ -481,10 +594,17 @@
           }
           msgs.scrollTop = msgs.scrollHeight;
         };
-        if (reduce) return finish();
-        state('speaking');
-        var words = text.split(' '), i = 0;
-        var tick = setInterval(function () { i++; span.textContent = words.slice(0, i).join(' '); pulse(0.35 + Math.random() * 0.35); msgs.scrollTop = msgs.scrollHeight; if (i >= words.length) { clearInterval(tick); finish(); } }, 42);
+        function reveal() {
+          if (reduce) return finish();
+          state('speaking');
+          var words = text.split(' '), i = 0;
+          var tick = setInterval(function () { i++; span.textContent = words.slice(0, i).join(' '); pulse(0.35 + Math.random() * 0.35); msgs.scrollTop = msgs.scrollHeight; if (i >= words.length) { clearInterval(tick); finish(); } }, 42);
+        }
+        // vraie opération : la réponse est chargée depuis le site ; l'orbe « réfléchit » exactement pendant ce temps
+        state('thinking');
+        fetch('/assistant-demo.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          if (j && j.reponses && j.reponses[key]) text = j.reponses[key];
+        }).catch(function () { /* réponse déjà présente dans la page */ }).then(reveal);
       });
     });
   }

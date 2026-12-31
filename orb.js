@@ -96,7 +96,7 @@
     this.speedMul = Number(opts.speed || el.getAttribute('data-orb-speed') || 1);
     this.state = opts.state || el.getAttribute('data-orb-state') || 'idle';
     this.cur = Object.assign({}, STATES[this.state] || STATES.idle);
-    this.level = 0; this.levelTarget = 0;
+    this.level = 0; this.levelTarget = 0; this.kick = 0; this.touching = false;
     this.mouse = [0, 0]; this.mouseTarget = [0, 0];
     this.time = 7 + Math.random() * 20; this.last = 0; this.visible = false; this.running = false;
     this.maxDpr = Math.min(w.devicePixelRatio || 1, Number(el.getAttribute('data-orb-dpr') || 1.75));
@@ -106,6 +106,7 @@
     this.dpr = this.maxDpr;
     this.ok = this.init();
     el.setAttribute('data-orb-ready', this.ok ? 'gl' : 'css');
+    this.bindTouch(); ORBS.push(this);
   }
 
   CNGOrb.prototype.init = function () {
@@ -156,6 +157,29 @@
     return true;
   };
 
+  CNGOrb.prototype.bindTouch = function () {
+    var self = this, el = this.el;
+    function pos(e) {
+      var r = el.getBoundingClientRect();
+      self.mouseTarget[0] = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.35)));
+      self.mouseTarget[1] = Math.max(-1, Math.min(1, -(e.clientY - (r.top + r.height / 2)) / (r.height * 0.35)));
+    }
+    el.addEventListener('pointerdown', function (e) {
+      self.touching = true; self.before = self.state; pos(e); el.classList.add('touch');
+      if (self.state === 'idle') self.setState('listening');
+      el.dispatchEvent(new CustomEvent('orbtouch', { bubbles: true, detail: { down: true } }));
+    });
+    el.addEventListener('pointermove', function (e) { if (self.touching || e.pointerType === 'mouse') pos(e); });
+    function up() {
+      if (!self.touching) return; self.touching = false; el.classList.remove('touch');
+      if (self.state === 'listening' && self.before === 'idle') self.setState('idle');
+      self.cur.halo = 1.3; self.cur.energy = Math.min(1.2, self.cur.energy + 0.4); self.kick = Math.min(1, self.kick + 0.6);
+      if (!finePointer) { self.mouseTarget[0] = 0; self.mouseTarget[1] = 0; }
+      el.dispatchEvent(new CustomEvent('orbtouch', { bubbles: true, detail: { down: false } }));
+    }
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+  };
+
   CNGOrb.prototype.fail = function () {
     this.stop(); this.ok = false; this.el.setAttribute('data-orb-ready', 'css');
     if (this.io) this.io.disconnect(); if (this.ro) this.ro.disconnect();
@@ -187,20 +211,22 @@
         // inutilisable (moins de 10 images/s pendant 8 images d'affilée) : repli CSS tout de suite
         this.verySlow = raw > 0.1 ? (this.verySlow || 0) + 1 : 0;
         if (this.verySlow >= 8) { this.why = 'lent'; this.fail(); return; }
-        if (raw > 0.026) this.slow++; else if (this.slow > 0) this.slow--;
+        // moins de 22 images/s : on allège (30 images/s, plafond du mode économie d'énergie, reste normal)
+        if (raw > 0.045) this.slow++; else if (this.slow > 0) this.slow--;
       }
       if (this.slow > 24) {
         this.slow = 0;
         if (this.dpr > 1) { this.dpr = Math.max(1, this.dpr * 0.75); this.resize(); }
         else if (this.steps > 12) this.steps = 12;
-        else if (this.scale > 0) { this.why = 'lent'; this.fail(); return; }
       }
     }
     var tg = STATES[this.state] || STATES.idle, k = 1 - Math.pow(0.02, dt);
     for (var key in tg) this.cur[key] += (tg[key] - this.cur[key]) * k;
+    // élan donné par le défilement (retombe en une seconde environ)
+    this.kick *= Math.pow(0.12, dt);
     this.level += (this.levelTarget - this.level) * (1 - Math.pow(0.0005, dt)); this.levelTarget *= Math.pow(0.08, dt);
     this.mouse[0] += (this.mouseTarget[0] - this.mouse[0]) * k * 0.6; this.mouse[1] += (this.mouseTarget[1] - this.mouse[1]) * k * 0.6;
-    this.time += dt * (0.6 + this.cur.speed * 1.4) * this.speedMul;
+    this.time += dt * (0.6 + this.cur.speed * 1.4 + this.kick * 2.2) * this.speedMul;
     this.draw(dt);
   };
 
@@ -208,7 +234,7 @@
     var gl = this.gl, u = this.u, c = this.cur; if (!gl) return;
     if (reduce) { var s = STATES[this.state] || STATES.idle; for (var key in s) c[key] = s[key]; }
     gl.uniform2f(u.uRes, this.canvas.width, this.canvas.height);
-    gl.uniform1f(u.uTime, this.time); gl.uniform1f(u.uEnergy, c.energy); gl.uniform1f(u.uHalo, c.halo);
+    gl.uniform1f(u.uTime, this.time); gl.uniform1f(u.uEnergy, Math.min(1.2, c.energy + this.kick * 0.35)); gl.uniform1f(u.uHalo, c.halo);
     gl.uniform1f(u.uOrbit, c.orbit); gl.uniform1f(u.uPulse, c.pulse); gl.uniform1f(u.uLevel, this.level);
     gl.uniform1f(u.uScale, this.scale); gl.uniform1f(u.uDust, this.dust); gl.uniform1f(u.uSteps, this.steps);
     gl.uniform2f(u.uMouse, this.mouse[0], this.mouse[1]);
@@ -226,6 +252,13 @@
     d.removeEventListener('visibilitychange', this.onVis); if (this.onMove) w.removeEventListener('pointermove', this.onMove);
     if (this.canvas && this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
   };
+
+  // défilement : un seul écouteur, qui donne de l'élan aux orbes en train de tourner
+  var ORBS = [], lastY = w.scrollY || 0;
+  w.addEventListener('scroll', function () {
+    var y = w.scrollY || 0, dy = Math.abs(y - lastY); lastY = y;
+    ORBS.forEach(function (o) { if (o.running) o.kick = Math.min(1, o.kick + dy / 1400); });
+  }, { passive: true });
 
   w.CNGOrb = CNGOrb;
   function mountAll() {

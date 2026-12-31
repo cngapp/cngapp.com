@@ -748,3 +748,100 @@ main .btn:not(.sm) { translate: var(--tx, 0px) var(--ty, 0px); transition: trans
   .sec-grid .card:hover, .feat-list li:hover { transform: translateY(-3px); border-color: rgba(var(--grgb), .35); box-shadow: 0 18px 40px -22px rgba(var(--grgb), .45); }
 }
 @media (min-width: 960px) and (max-width: 1199px) { .ann-lab { font-size: 12.5px; padding: 5px 10px; } .ann-line { width: calc(var(--x) + 26px); } .ann-lab { right: calc(100% + 30px); } }
+
+/* Bouton flottant : plus compact, et marge de sécurité en bas des sections pour que rien ne reste caché dessous */
+.sticky-cta .btn { min-height: 50px; padding: 10px 20px; }
+@media (max-width: 859px) {
+  body[data-track] main > .sec { padding-bottom: calc(64px + 64px); }
+  body[data-track] main > .sec + .sec { padding-top: 48px; }
+  html { scroll-padding-bottom: 96px; }
+}
+
+/* Orbe : on peut la toucher (le défilement de la page reste libre), repli CSS animé */
+.orb[data-orb-ready] { pointer-events: auto; touch-action: pan-y; -webkit-tap-highlight-color: transparent; cursor: grab; }
+.orb.touch { cursor: grabbing; }
+@property --oa { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.orb::before { background: radial-gradient(circle at 33% 28%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 16%),
+  conic-gradient(from var(--oa) at 52% 56%, rgba(54, 245, 174, 0), rgba(54, 245, 174, .42) 12%, rgba(54, 245, 174, 0) 26%, rgba(32, 217, 154, .3) 52%, rgba(54, 245, 174, 0) 70%, rgba(54, 245, 174, .25) 88%, rgba(54, 245, 174, 0)),
+  radial-gradient(circle at 50% 58%, rgba(54, 245, 174, .32), rgba(10, 60, 52, .55) 48%, rgba(4, 22, 24, .96) 72%); }
+@keyframes orbSpin { to { --oa: 360deg; } }
+@media (prefers-reduced-motion: no-preference) {
+  .orb::before { animation: orbBreath 6s ease-in-out infinite, orbSpin 18s linear infinite; }
+  .orb[data-orb-state="listening"]::before { animation-duration: 3s, 9s; }
+  .orb[data-orb-state="thinking"]::before { animation-duration: 2s, 2.6s; filter: brightness(1.25); }
+  .orb[data-orb-state="thinking"]::after { animation: orbHalo 1s ease-in-out infinite; border-style: dashed; }
+  .orb.touch::after { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+.orb-label[data-state="thinking"] i, .orb-label[data-state="voice"] i { background: #ffd48a; box-shadow: 0 0 10px #ffd48a; animation: dotPulse .35s ease-in-out infinite alternate; }
+
+/* Transitions en profondeur */
+main > .sec > .wrap { transform-origin: 50% 0; will-change: auto; }
+.seam { position: absolute; left: 50%; top: 0; width: min(86%, 980px); height: 1px; pointer-events: none; transform: translateX(-50%) scaleX(0); opacity: 0;
+  background: linear-gradient(90deg, rgba(var(--grgb), 0), rgba(54, 245, 174, .85), rgba(var(--grgb), 0)); box-shadow: 0 0 18px 1px rgba(var(--grgb), .35); }
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { transform: translate3d(0, 30px, 0) scale(.97); filter: blur(4px); transition: opacity .9s var(--ease), transform 1s var(--ease), filter .8s var(--ease); transition-delay: var(--d, 0ms); }
+  .js [data-reveal].shown { transform: none; filter: none; }
+}
+@media (max-width: 859px) and (prefers-reduced-motion: no-preference) { .js [data-reveal] { filter: none; } }
+
+/* Vrai écran qui évolue : vidéo de l'appli pilotée par le défilement */
+.screen video.scrub { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease); background: transparent; pointer-events: none; }
+.has-video .screen video.scrub { opacity: 1; }
+/* les captures restent dessous : si une image de la vidéo n'est pas encore décodée, la capture de la scène reste visible */
+.real-tag { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--g2);
+  padding: 4px 10px; border-radius: 99px; background: rgba(var(--grgb), .08); border: 1px solid rgba(var(--grgb), .3); }
+.scene-stat { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0 12px; }
+.scene-stat b { font-size: clamp(34px, 4.4vw, 52px); line-height: 1; letter-spacing: -.04em; color: var(--g); font-variant-numeric: tabular-nums; }
+.scene-stat span { color: var(--soft); font-weight: 700; font-size: 16px; }
+.t-short { display: none; }
+@media (max-width: 959px) { .t-long { display: none; } .t-short { display: inline; } }
+
+/* Mobile : le téléphone reste en haut (bandeau épinglé), les scènes défilent dessous */
+@media (max-width: 959px) {
+  .js .story-stage { display: block; position: sticky; top: 58px; z-index: 3; height: min(54svh, 470px); margin: 0 -20px; padding: 10px 0 0;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 82%, rgba(6, 20, 24, 0) 100%); }
+  .js .story-sticky { height: 100%; display: grid; place-items: start center; perspective: 1200px; }
+  .js .story-glow { position: absolute; left: 50%; top: 45%; width: 340px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(var(--grgb), .2), transparent 65%); pointer-events: none; }
+  .js .p3d { position: relative; transform: rotateY(var(--ry, -8deg)) rotateX(var(--rx, 3deg)); transition: transform .9s var(--ease); }
+  .js .p3d .phone { width: calc((min(54svh, 470px) - 58px) / 2.164); border-radius: 30px; padding: 7px; }
+  .js .p3d .phone .screen { border-radius: 24px; }
+  .js .p3d .glare { inset: 7px; border-radius: 24px; }
+  .js .p3d .anns, .js .story-rail { display: none; }
+  .js .real-tag { bottom: -26px; font-size: 11px; }
+  .js .scene-phone, .js .scene-notes { display: none; }
+  .js .scene { min-height: 64svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 0 6svh; border-top: 0; opacity: .35; transition: opacity .4s var(--ease); }
+  .js .scene.on { opacity: 1; }
+  .js .scene:first-child { padding-top: 0; }
+  .js .scene h3 { font-size: 28px; margin-bottom: 8px; }
+  .js .scene-txt { font-size: 17px; margin: 0; }
+}
+@media (max-width: 959px) {
+  .js .story-stage { background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 96%, rgba(6, 20, 24, 0) 100%); }
+  .js .scene { min-height: 56svh; justify-content: center; padding: 3svh 0; }
+}
+@media (max-width: 959px) { .js .story-stage { height: min(50svh, 440px); } .js .p3d .phone { width: calc((min(50svh, 440px) - 58px) / 2.164); } }
+
+/* Hiérarchie mobile : informations clés plus grandes, textes courts, tailles minimales lisibles */
+.m-short { display: none; }
+@media (max-width: 600px) {
+  .m-long { display: none; } .m-short { display: inline; }
+  .lead { font-size: 18px; }
+  .mut, .sim-note { font-size: 15px; }
+  .kpi-label { font-size: 13px; }
+  .res small, .legend, .feat-list span span, .flip-rows small { font-size: 14px; }
+  .res b { font-size: 22px; }
+  .feat-list b { font-size: 17px; }
+  .sec-grid h3 { font-size: 20px; }
+  .sec-grid p, .cond li { font-size: 16px; }
+  .flip-rows span { font-size: 16px; } .flip-rows b { font-size: 19px; } .flip-total b { font-size: 28px; }
+  .flip-switch { font-size: 16px; }
+  .sim-out .val { font-size: 52px; }
+  .sim-hint { font-size: 17px; }
+  .x-chat .chat-head span, .x-chat .msgs:empty::before { font-size: 14px; }
+  .cmd { font-size: 15px; min-height: 44px; }
+  .scene-stat span { font-size: 15px; }
+  .float small { font-size: 12px; }
+  .eyebrow { font-size: 13.5px; }
+  .chap { font-size: 16px; }
+}
+.pc-t { font-size: 12px; }
