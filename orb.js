@@ -115,6 +115,12 @@
     var gl;
     try { gl = c.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false, powerPreference: 'low-power' }) || c.getContext('experimental-webgl'); } catch (e) { gl = null; }
     if (!gl) return false;
+    // sans vraie carte graphique (rendu logiciel), l'orbe ralentirait la page : on garde le repli CSS
+    try {
+      var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      var rname = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      if (/swiftshader|llvmpipe|software|basic render/i.test(rname) && !/[?&]orbe=force/.test(location.search)) { this.why = 'logiciel'; return false; }
+    } catch (e) { /* on continue */ }
     try {
       var pr = gl.createProgram();
       gl.attachShader(pr, compile(gl, gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, compile(gl, gl.FRAGMENT_SHADER, FRAG));
@@ -152,11 +158,14 @@
 
   CNGOrb.prototype.fail = function () {
     this.stop(); this.ok = false; this.el.setAttribute('data-orb-ready', 'css');
+    if (this.io) this.io.disconnect(); if (this.ro) this.ro.disconnect();
+    if (this.onMove) w.removeEventListener('pointermove', this.onMove);
     if (this.canvas && this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
+    this.canvas = null; this.gl = null;
   };
 
   CNGOrb.prototype.resize = function () {
-    if (!this.canvas) return;
+    if (!this.canvas || !this.gl) return;
     var r = this.el.getBoundingClientRect(), W = Math.max(1, Math.round(r.width * this.dpr)), H = Math.max(1, Math.round(r.height * this.dpr));
     if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; this.gl.viewport(0, 0, W, H); }
   };
@@ -170,12 +179,22 @@
   CNGOrb.prototype.stop = function () { this.running = false; if (this.raf) w.cancelAnimationFrame(this.raf); };
 
   CNGOrb.prototype.frame = function (ts) {
-    var dt = this.last ? Math.min(0.05, (ts - this.last) / 1000) : 0.016; this.last = ts;
+    var raw = this.last ? (ts - this.last) / 1000 : 0.016, dt = Math.min(0.05, raw); this.last = ts;
     // qualité adaptative : si les images arrivent lentement, on baisse la résolution puis le détail
-    if (this.frames < 400) {
+    if (this.frames < 600) {
       this.frames++;
-      if (this.frames > 20 && dt > 0.026) this.slow++;
-      if (this.slow > 24) { this.slow = 0; if (this.dpr > 1) { this.dpr = Math.max(1, this.dpr * 0.75); this.resize(); } else if (this.steps > 12) this.steps = 12; }
+      if (this.frames > 10) {
+        // inutilisable (moins de 10 images/s pendant 8 images d'affilée) : repli CSS tout de suite
+        this.verySlow = raw > 0.1 ? (this.verySlow || 0) + 1 : 0;
+        if (this.verySlow >= 8) { this.why = 'lent'; this.fail(); return; }
+        if (raw > 0.026) this.slow++; else if (this.slow > 0) this.slow--;
+      }
+      if (this.slow > 24) {
+        this.slow = 0;
+        if (this.dpr > 1) { this.dpr = Math.max(1, this.dpr * 0.75); this.resize(); }
+        else if (this.steps > 12) this.steps = 12;
+        else if (this.scale > 0) { this.why = 'lent'; this.fail(); return; }
+      }
     }
     var tg = STATES[this.state] || STATES.idle, k = 1 - Math.pow(0.02, dt);
     for (var key in tg) this.cur[key] += (tg[key] - this.cur[key]) * k;
@@ -212,5 +231,7 @@
   function mountAll() {
     Array.prototype.forEach.call(d.querySelectorAll('[data-orb]'), function (el) { if (!el._orb) el._orb = new CNGOrb(el); });
   }
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mountAll); else mountAll();
+  // le repli CSS s'affiche tout de suite ; le WebGL prend le relais une fois la page chargée et le navigateur au calme
+  function later() { if (w.requestIdleCallback) w.requestIdleCallback(mountAll, { timeout: 1500 }); else setTimeout(mountAll, 300); }
+  if (d.readyState === 'complete') later(); else w.addEventListener('load', later);
 })();
