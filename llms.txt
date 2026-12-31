@@ -1,4 +1,4 @@
-# CNG Vinted
+# CNGAPP Vinted
 
 > Application web gratuite (iPhone, Android, navigateur) pour les vendeurs Vinted : elle calcule le vrai bénéfice de chaque vente (prix de vente moins prix d'achat, emballage et options payantes), enregistre les ventes à partir des e-mails Vinted (Gmail en lecture seule, jamais le mot de passe Vinted) et garde les données sur le téléphone (sauvegarde en ligne chiffrée et assistant IA seulement si l'utilisateur les active ; l'assistant IA n'est jamais utilisé quand une boîte Gmail est reliée). Outil indépendant, sans lien avec Vinted.
 

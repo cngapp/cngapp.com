@@ -18,7 +18,7 @@ export function renderReviews(html, reviews, site = 'https://cngapp.com') {
     : '<p class="mut">Pas encore d’avis publié. Sois le premier : Menu → Avis.</p>';
   const note = n ? `<p class="lead"><b>${avgTxt} / 5</b> ${stars(Math.round(avg))} · ${n} avis</p>` : '';
   const app = {
-    '@type': 'SoftwareApplication', '@id': `${site}/#app-avis`, name: 'CNG Vinted', applicationCategory: 'FinanceApplication', operatingSystem: 'iOS, Android, Web', url: `${site}/`,
+    '@type': 'SoftwareApplication', '@id': `${site}/#app-avis`, name: 'CNGAPP Vinted', alternateName: 'CNG Vinted', applicationCategory: 'FinanceApplication', operatingSystem: 'iOS, Android, Web', url: `${site}/`,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
     // Note moyenne donnée à Google seulement à partir de MIN_AVIS avis : en dessous, elle ne veut pas dire grand-chose
     // (les avis restent affichés sur la page).

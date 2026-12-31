@@ -4,6 +4,21 @@
   var reduce = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $$ = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };
 
+  /* Compteurs anonymes de la page de présentation : un total par jour et par événement, sans cookie ni identifiant,
+     sans aucun contenu saisi. Rien n'est envoyé si le navigateur demande à ne pas être suivi. */
+  var sent = {};
+  var noTrack = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || w.doNotTrack === '1';
+  function track(e) {
+    if (noTrack || !d.body.hasAttribute('data-track') || sent[e]) return;
+    sent[e] = 1;
+    var body = JSON.stringify({ e: e });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/evenement', new Blob([body], { type: 'application/json' }))) return; } catch (x) { /* rien */ }
+    try { fetch('/api/evenement', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true }).catch(function () {}); } catch (x) { /* rien */ }
+  }
+  track('page_view_decouvrir');
+  d.addEventListener('click', function (ev) { var el = ev.target.closest && ev.target.closest('[data-ev]'); if (el) track(el.getAttribute('data-ev')); });
+  $$('video[data-ev-play]').forEach(function (v) { v.addEventListener('play', function () { track(v.getAttribute('data-ev-play')); }); });
+
   /* En-tête : ombre au défilement, barre de lecture des guides, menu mobile refermé après un clic */
   var top = d.querySelector('.top'), bar = d.querySelector('.progress'), art = d.querySelector('.prose');
   function onScroll() {
@@ -93,13 +108,16 @@
     });
   });
 
-  /* Simulateur et calculateur de bénéfice (même formule, en centimes) */
+  /* Simulateur et calculateur de bénéfice : mêmes formules que l'appli (bénéfice = encaissé − coût d'achat − frais ;
+     marge = bénéfice ÷ encaissé ; rentabilité = bénéfice ÷ coût d'achat), en centimes pour des résultats exacts */
   $$('[data-calc]').forEach(function (form) {
     var get = function (n) { return form.querySelector('[name="' + n + '"]'); };
     var out = function (n) { return d.querySelector('[data-out="' + n + '"][data-for="' + form.id + '"]'); };
     var link = d.querySelector('[data-calc-link="' + form.id + '"]');
     var q = new URLSearchParams(w.location.search);
-    ['vente', 'achat', 'emb', 'autres'].forEach(function (n) { var v = q.get(n), el = get(n); if (el && v !== null && /^\d{1,6}([.,]\d{1,2})?$/.test(v)) el.value = v.replace('.', ','); });
+    var okv = function (v) { return v !== null && /^\d{1,6}([.,]\d{1,2})?$/.test(v); };
+    ['vente', 'achat', 'emb', 'autres', 'frais'].forEach(function (n) { var v = q.get(n), el = get(n); if (el && okv(v)) el.value = v.replace('.', ','); });
+    if (!get('frais') && get('emb') && okv(q.get('frais')) && !q.get('emb')) get('emb').value = q.get('frais').replace('.', ',');
     function cents(n) {
       var el = get(n); if (!el) return 0;
       var raw = (el.value || '').replace(/\s/g, '').replace(',', '.');
@@ -109,32 +127,51 @@
       return ok ? Math.round(parseFloat(raw) * 100) : 0;
     }
     function set(n, txt) { var o = out(n); if (o) o.textContent = txt; }
+    function width(n, pc) { var o = out(n); if (o) o.style.width = pc + '%'; }
     function run(animate) {
-      var v = cents('vente'), a = cents('achat'), e = cents('emb'), o = cents('autres');
-      var cost = a + e + o, b = v - cost, m = v > 0 ? b / v * 100 : null, roi = a > 0 ? b / a * 100 : null;
-      set('ca', eur(v)); set('cout', eur(cost)); set('marge', m === null ? '—' : pct(m)); set('roi', roi === null ? '—' : pct(roi));
+      var v = cents('vente'), a = cents('achat'), f = cents('emb') + cents('autres') + cents('frais');
+      var cost = a + f, b = v - cost, m = v > 0 ? b / v * 100 : null, roi = a > 0 ? b / a * 100 : null;
+      set('ca', eur(v)); set('cout', eur(cost)); set('frais', eur(f)); set('achat', eur(a));
+      set('marge', m === null ? '—' : pct(m)); set('roi', roi === null ? '—' : pct(roi));
       var main = out('benef');
       if (main) {
         main.textContent = (b > 0 ? '+' : '') + eur(b);
         main.classList.toggle('neg', b < 0); main.classList.toggle('pos', b >= 0);
         if (animate && !reduce) { main.classList.remove('pulse'); void main.offsetWidth; main.classList.add('pulse'); }
       }
+      var pa = v > 0 ? Math.min(100, a / v * 100) : 0, pf = v > 0 ? Math.min(100 - pa, f / v * 100) : 0;
+      width('seg-achat', pa); width('seg-frais', pf); width('seg-benef', b > 0 ? Math.max(0, 100 - pa - pf) : 0);
       var fill = out('bar'); if (fill) fill.style.width = (m === null ? 0 : Math.max(0, Math.min(100, m))) + '%';
       var hint = out('hint'); if (hint) hint.textContent = v > 0 ? (b >= 0 ? 'Sur ' + eur(v) + ' encaissés, tu gardes ' + eur(b) + '.' : 'Cette vente te fait perdre ' + eur(-b) + '.') : 'Entre au moins le prix de vente.';
       if (link) {
         var p = new URLSearchParams();
-        [['vente', v], ['achat', a], ['emb', e], ['autres', o]].forEach(function (x) { if (x[1]) p.set(x[0], (x[1] / 100).toFixed(2)); });
+        [['vente', v], ['achat', a], ['emb', f]].forEach(function (x) { if (x[1]) p.set(x[0], (x[1] / 100).toFixed(2)); });
         link.href = link.getAttribute('data-base') + (p.toString() ? '?' + p.toString() : '');
       }
     }
-    form.addEventListener('input', function () { run(false); });
+    var tracked = form.hasAttribute('data-track-calc');
+    form.addEventListener('input', function () { run(false); if (tracked) track('calculator_interaction'); });
     form.addEventListener('submit', function (e) {
-      e.preventDefault(); run(true);
+      e.preventDefault(); run(true); if (tracked) track('calculator_result');
       var res = d.querySelector('[data-results="' + form.id + '"]');
       if (res && w.innerWidth < 900) res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     });
     run(false);
   });
+
+  /* Avis publiés (relus avant publication) : s'il y en a, les 3 derniers remplacent l'invitation */
+  var proof = d.querySelector('[data-reviews]');
+  if (proof && w.fetch) {
+    fetch('/api/avis/publics').then(function (r) { return r.json(); }).then(function (j) {
+      var list = (j && j.avis) || []; if (!list.length) return;
+      var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      proof.querySelector('.reviews').innerHTML = list.slice(0, 3).map(function (r) {
+        var n = Math.max(1, Math.min(5, Math.round(Number(r.note) || 0)));
+        return '<figure class="card review"><div class="stars" aria-label="' + n + ' sur 5">' + '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n) + '</div><blockquote>' + esc(r.texte).replace(/\n/g, '<br>') + '</blockquote><figcaption>' + esc(r.nom) + ' · ' + new Date(r.cree).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) + '</figcaption></figure>';
+      }).join('');
+      proof.classList.add('has-reviews');
+    }).catch(function () { /* l'invitation reste affichée */ });
+  }
 
   /* Démonstration de JARVIS : réponses écrites à l'avance, rien n'est envoyé ni exécuté */
   var jv = d.querySelector('[data-jarvis]');
@@ -153,7 +190,7 @@
         var dots = add('ai', '<span class="typing" aria-label="JARVIS réfléchit"><i></i><i></i><i></i></span>');
         setTimeout(function () {
           dots.remove(); setState('speaking', 'Réponse');
-          var m = add('ai', '<span class="who">JARVIS · démonstration</span><span class="txt"></span>'), span = m.querySelector('.txt');
+          var m = add('ai', '<span class="who">JARVIS · démonstration fictive</span><span class="txt"></span>'), span = m.querySelector('.txt');
           var finish = function () { span.textContent = text; busy = false; setState('idle', 'Prêt'); $$('.cmd', jv).forEach(function (x) { x.disabled = false; }); msgs.scrollTop = msgs.scrollHeight; };
           if (reduce) return finish();
           var words = text.split(' '), i = 0;

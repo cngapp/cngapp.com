@@ -1135,8 +1135,39 @@ export function computeAdminStats(data, from, to, now = Date.now()) {
       sauvegardes: data.cloud || null,
       autres: null,
     },
+    site: siteStats(data.events, from, to),
     dernieresArrivees: [...ps].sort((a, b) => b.first - a.first).slice(0, 12).map(row),
     dernieresVisites: [...ps].sort((a, b) => b.last - a.last).slice(0, 12).map(row),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Compteurs anonymes de la page de présentation (/decouvrir/) : un total par jour et par événement.
+// Ni cookie, ni identifiant, ni contenu saisi. Une empreinte de connexion (effacée au bout de 2 jours)
+// limite seulement le nombre d'envois, pour qu'on ne puisse pas gonfler les chiffres.
+export const SITE_EVENTS = ['page_view_decouvrir', 'click_install', 'click_demo', 'calculator_interaction', 'calculator_result', 'click_feature', 'click_testers'];
+export const SITE_EVENT_LIMIT = 40; // envois par jour et par connexion
+async function siteEvent(request, env) {
+  const d = await request.json().catch(() => null);
+  const e = d && typeof d.e === 'string' ? d.e : '';
+  if (!SITE_EVENTS.includes(e)) return fail(400, 'evenement');
+  if (/bot|crawl|spider|slurp|headless|lighthouse/i.test(request.headers.get('user-agent') || '')) return json({ ok: true, compte: false });
+  if (!(await underLimit(env.DB, `evtip:${day()}:${await ipKey(request)}`, SITE_EVENT_LIMIT))) return json({ ok: true, compte: false });
+  await env.DB.prepare('INSERT INTO compteurs (cle, n, expire) VALUES (?1, 1, ?2) ON CONFLICT(cle) DO UPDATE SET n = n + 1')
+    .bind(`evt:${day()}:${e}`, Date.now() + 400 * DAY_MS).run();
+  return json({ ok: true, compte: true });
+}
+
+/** Totaux des compteurs de la page de présentation sur [from, to[ (null : rien n'était encore mesuré). */
+export function siteStats(events, from, to) {
+  const days = Object.keys(events || {}).sort();
+  if (!days.length || ymd(to - 1) < days[0]) return null;
+  const sum = (e) => days.filter((d) => d >= ymd(from) && d <= ymd(to - 1)).reduce((a, d) => a + (events[d][e] || 0), 0);
+  const vues = sum('page_view_decouvrir'), install = sum('click_install');
+  return {
+    depuis: days[0],
+    vues, clicsInstall: install, tauxInstall: pct(install, vues), demo: sum('click_demo'),
+    simulateur: sum('calculator_interaction'), resultats: sum('calculator_result'), fonctions: sum('click_feature'), testeurs: sum('click_testers'),
   };
 }
 
@@ -1158,7 +1189,12 @@ async function adminStats(request, env) {
   let c = null;
   try { c = await env.DB.prepare('SELECT COUNT(*) AS total, SUM(CASE WHEN maj >= ?1 THEN 1 ELSE 0 END) AS actifs FROM cloud_comptes').bind(new Date(now - 30 * DAY_MS).toISOString()).first(); } catch { c = null; }
   const cloud = c ? { total: c.total || 0, actifs30: c.actifs || 0 } : null;
-  return json({ ok: true, stats: computeAdminStats({ devices, signups, ia, reviews, cloud }, from, to, now) });
+  const events = {};
+  for (const r of await all("SELECT cle, n FROM compteurs WHERE cle LIKE 'evt:%'")) {
+    const [, d, e] = r.cle.split(':');
+    (events[d] = events[d] || {})[e] = r.n;
+  }
+  return json({ ok: true, stats: computeAdminStats({ devices, signups, ia, reviews, cloud, events }, from, to, now) });
 }
 
 // ---------------------------------------------------------------------------
@@ -1189,6 +1225,7 @@ export async function onRequest({ request, env, waitUntil }) {
       case '/api/jarvis/etat': return await jarvisState(request, env);
       case '/api/jarvis/chat': return await jarvisChat(request, env);
       case '/api/jarvis/voix': return await jarvisVoice(request, env);
+      case '/api/evenement': return await siteEvent(request, env);
       default:
         if (path.startsWith('/api/cloud/')) return await cloud(path, request, env);
         if (path === '/api/admin/verifier' || path === '/api/admin/changer-code') return await adminAccess(path, request, env);
